@@ -126,7 +126,6 @@ export function useHotsFarmData() {
     ERC20_INTERFACE,
     'symbol'
   )
-  const tokenMetadataLoading = [...tokenDecimalsResults, ...tokenSymbolResults].some((entry) => entry.loading)
   const decimals = useMemo(() => {
     const result = new Map<string, number>()
     actualTokenAddresses.forEach((address, index) => {
@@ -190,6 +189,7 @@ export function useHotsFarmData() {
     ...lpSupplies,
     ...poolInfo,
     ...tokenDecimalsResults,
+    ...tokenSymbolResults,
     ...farmBalances,
     totalAllocPoint,
     hotsPerBlock,

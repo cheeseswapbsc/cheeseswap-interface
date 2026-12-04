@@ -33,6 +33,7 @@ const TermsOfService = lazy(() => import('./TermsOfService'))
 const PizzaFarm = lazy(() => import('../farms/pizza'))
 const MangoFarm = lazy(() => import('../farms/mango'))
 const KiwiFarm = lazy(() => import('../farms/kiwi'))
+const HotsFarm = lazy(() => import('../farms/hots'))
 
 const AppWrapper = styled.div`
   display: flex;
@@ -236,6 +237,7 @@ export default function App() {
                     <Route exact strict path="/farms/pizza" component={PizzaFarm} />
                     <Route exact strict path="/farms/mango" component={MangoFarm} />
                     <Route exact strict path="/farms/kiwi" component={KiwiFarm} />
+                    <Route exact strict path="/farms/hots" component={HotsFarm} />
                   <Route exact strict path="/recover" component={Recover} />
                     <Route exact strict path="/transactions" component={TransactionsPage} />
                     <Route exact strict path="/privacy-policy" component={PrivacyPolicy} />

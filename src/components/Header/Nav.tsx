@@ -19,8 +19,7 @@ const FARMS_LINKS: LinkItem[] = [
   { label: 'Pizza Farm', to: '/farms/pizza', icon: '🔥' },
   { label: 'Kiwi Farm', to: '/farms/kiwi', icon: '🥝' },
   { label: 'Mango Farm', to: '/farms/mango', icon: '🥭' },
-  { label: 'HOTS Farm', href: 'https://hots.cheeseswap.app' },
-  { label: 'CNFT Farm', href: 'https://cnft.cheeseswap.app' }
+  { label: 'HOTS Farm', to: '/farms/hots', icon: '🌭' }
 ]
 
 const ANALYTICS_LINKS: LinkItem[] = [

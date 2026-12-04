@@ -130,30 +130,10 @@ export default function Menu() {
             <Award size={14} />
             Kiwi
           </MenuRouterLink>
-          <MenuItem
-          id="link"
-          href="https://hots.cheeseswap.app/"
-          target="_blank"
-          rel="noopener noreferrer">
+          <MenuRouterLink to="/farms/hots">
             <Award size={14} />
             Hots
-          </MenuItem>
-          <MenuItem
-          id="link"
-          href="https://cnft.cheeseswap.app/"
-          target="_blank"
-          rel="noopener noreferrer">
-            <Award size={14} />
-            CNFT
-          </MenuItem>
-          <MenuItem
-          id="link"
-          href="https://cnft.cheeseswap.app/"
-          target="_blank"
-          rel="noopener noreferrer">
-            <Award size={14} />
-            CNFT
-          </MenuItem>
+          </MenuRouterLink>
           <MenuItem
           id="link"
           href="https://info.cheeseswap.app/"
