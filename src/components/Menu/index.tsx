@@ -122,22 +122,14 @@ export default function Menu() {
             <Award size={14} />
             Pizza
           </MenuRouterLink>
-          <MenuItem
-          id="link"
-          href="https://mango.cheeseswap.app/"
-          target="_blank"
-          rel="noopener noreferrer">
+          <MenuRouterLink to="/farms/mango">
             <Award size={14} />
             Mango
-          </MenuItem>
-          <MenuItem
-          id="link"
-          href="https://kiwi.cheeseswap.app/"
-          target="_blank"
-          rel="noopener noreferrer">
+          </MenuRouterLink>
+          <MenuRouterLink to="/farms/kiwi">
             <Award size={14} />
             Kiwi
-          </MenuItem>
+          </MenuRouterLink>
           <MenuItem
           id="link"
           href="https://hots.cheeseswap.app/"

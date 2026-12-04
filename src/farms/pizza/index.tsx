@@ -16,9 +16,9 @@ const Page = styled.main`
 const FarmOverview = styled.section`
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 0.38fr));
+  grid-template-columns: minmax(0, 1.35fr) repeat(4, minmax(110px, 0.66fr));
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   overflow: hidden;
   padding: clamp(22px, 4vw, 38px);
   border: 1px solid ${({ theme }) => theme.colors.bg3};
@@ -29,12 +29,12 @@ const FarmOverview = styled.section`
   box-shadow: 0 16px 44px ${({ theme }) => theme.colors.shadow1};
 
   ${({ theme }) => theme.mediaWidth.upToMedium`
-    grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 0.42fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
   `}
 
   ${({ theme }) => theme.mediaWidth.upToSmall`
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 22px 18px;
   `}
 `
@@ -44,6 +44,10 @@ const FarmIdentity = styled.div`
   align-items: center;
   gap: 18px;
   min-width: 0;
+
+  ${({ theme }) => theme.mediaWidth.upToMedium`
+    grid-column: span 2;
+  `}
 
   ${({ theme }) => theme.mediaWidth.upToSmall`
     grid-column: 1 / -1;
@@ -112,7 +116,7 @@ const FarmTag = styled.span`
 
 const Metric = styled.div`
   min-width: 0;
-  padding: 17px 18px;
+  padding: 16px 12px;
   border: 1px solid ${({ theme }) => theme.colors.bg3};
   border-radius: 16px;
   background: ${({ theme }) => theme.colors.bg1};
@@ -121,9 +125,9 @@ const Metric = styled.div`
     display: block;
     margin-bottom: 8px;
     color: ${({ theme }) => theme.colors.text3};
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 800;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
   }
 
@@ -131,7 +135,7 @@ const Metric = styled.div`
     display: block;
     overflow: hidden;
     color: ${({ theme }) => theme.colors.text1};
-    font-size: clamp(1rem, 2vw, 1.28rem);
+    font-size: clamp(0.78rem, 1.3vw, 0.98rem);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
@@ -139,7 +143,7 @@ const Metric = styled.div`
   }
 
   ${({ theme }) => theme.mediaWidth.upToSmall`
-    padding: 14px;
+    padding: 14px 12px;
   `}
 `
 

@@ -31,6 +31,8 @@ const Recover = lazy(() => import('./Recover'))
 const PrivacyPolicy = lazy(() => import('./PrivacyPolicy'))
 const TermsOfService = lazy(() => import('./TermsOfService'))
 const PizzaFarm = lazy(() => import('../farms/pizza'))
+const MangoFarm = lazy(() => import('../farms/mango'))
+const KiwiFarm = lazy(() => import('../farms/kiwi'))
 
 const AppWrapper = styled.div`
   display: flex;
@@ -232,6 +234,8 @@ export default function App() {
                     <Route exact strict path="/pool" component={Pool} />
                     <Route exact strict path="/bridge" component={CrossChainBridge} />
                     <Route exact strict path="/farms/pizza" component={PizzaFarm} />
+                    <Route exact strict path="/farms/mango" component={MangoFarm} />
+                    <Route exact strict path="/farms/kiwi" component={KiwiFarm} />
                   <Route exact strict path="/recover" component={Recover} />
                     <Route exact strict path="/transactions" component={TransactionsPage} />
                     <Route exact strict path="/privacy-policy" component={PrivacyPolicy} />
