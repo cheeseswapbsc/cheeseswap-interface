@@ -51,19 +51,19 @@ const config: MenuEntry[] = [
     items: [
       {
         label: 'Overview',
-        href: 'https://info.cheeseswap.app/',
+        href: '/#/analytics/home',
       },
       {
         label: 'Tokens',
-        href: 'https://info.cheeseswap.app/token/0x3d29cdb00cb183a0aeceea4fb73f55e1450af3d4',
+        href: '/#/analytics/token/0x3d29cdb00cb183a0aeceea4fb73f55e1450af3d4',
       },
       {
         label: 'Pairs',
-        href: 'https://info.cheeseswap.app/pair/0xB0361a92E2646F9F11f1670484f09D585fe4a419',
+        href: '/#/analytics/pair/0xB0361a92E2646F9F11f1670484f09D585fe4a419',
       },
       {
         label: 'Accounts',
-        href: 'https://info.cheeseswap.app/accounts',
+        href: '/#/analytics/accounts',
       },
     ],
   },

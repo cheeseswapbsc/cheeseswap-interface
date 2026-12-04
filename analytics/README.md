@@ -1,6 +1,13 @@
 # Cheeseswap Analytics V2
 
-Check it out live: [https://info.cheeseswap.app/](https://info.cheeseswap.app/).
+Analytics is now served inside the main CheeseSwap Vite app at `/#/analytics/home`.
+Overview, tokens, pairs, accounts, and detail pages use the main app router and theme.
+The standalone app source remains here for legacy reference.
+
+Set `REACT_APP_BLOCKS_SUBGRAPH` to enable historical chart and comparison data.
+Without it, analytics remains available and displays a notice that historical block data is limited.
+
+The legacy standalone deployment is available at [https://info.cheeseswap.app/](https://info.cheeseswap.app/).
 
 # The Graph Production API Setup Guide
 

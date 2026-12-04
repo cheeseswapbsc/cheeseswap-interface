@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
-import styled from 'styled-components'
+import styled, { useTheme } from 'styled-components'
 import { Area, XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart, BarChart, Bar } from '../../utils/rechartsCompat'
 import { RowBetween, AutoRow } from '../Row'
 
@@ -13,7 +13,6 @@ import { EmptyCard } from '..'
 import DropdownSelect from '../DropdownSelect'
 import CandleStickChart from '../CandleChart'
 import LocalLoader from '../LocalLoader'
-import { useDarkModeManager } from '../../contexts/LocalStorage'
 
 const ChartWrapper = styled.div`
   height: 100%;
@@ -39,12 +38,12 @@ const CHART_VIEW = {
 }
 
 const PairChart = ({ address, color, base0, base1 }) => {
+  const theme = useTheme()
   const [chartFilter, setChartFilter] = useState(CHART_VIEW.LIQUIDITY)
 
   const [timeWindow, setTimeWindow] = useState(timeframeOptions.MONTH)
 
-  const [darkMode] = useDarkModeManager()
-  const textColor = darkMode ? 'white' : 'black'
+  const textColor = theme.text1
 
   // update the width on a window resize
   const ref = useRef()
@@ -231,8 +230,9 @@ const PairChart = ({ address, color, base0, base1 }) => {
               contentStyle={{
                 padding: '10px 14px',
                 borderRadius: 10,
-                borderColor: color,
-                color: 'black'
+                border: `1px solid ${theme.bg3}`,
+                backgroundColor: theme.bg1,
+                color: theme.text1
               }}
               wrapperStyle={{ top: -70, left: -10 }}
             />
@@ -319,8 +319,9 @@ const PairChart = ({ address, color, base0, base1 }) => {
               contentStyle={{
                 padding: '10px 14px',
                 borderRadius: 10,
-                borderColor: color,
-                color: 'black'
+                border: `1px solid ${theme.bg3}`,
+                backgroundColor: theme.bg1,
+                color: theme.text1
               }}
               wrapperStyle={{ top: -70, left: -10 }}
             />

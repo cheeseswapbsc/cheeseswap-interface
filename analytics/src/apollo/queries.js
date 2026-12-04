@@ -671,10 +671,11 @@ const PairFields = `
 
 export const PAIRS_CURRENT = gql`
   query pairs {
-    pairs(first: 200, orderBy: trackedReserveETH, orderDirection: desc) {
-      id
+    pairs(first: 20, orderBy: trackedReserveETH, orderDirection: desc) {
+      ...PairFields
     }
   }
+  ${PairFields}
 `
 
 export const PAIR_DATA = (pairAddress, block) => {
@@ -698,11 +699,7 @@ export const PAIRS_BULK = gql`
 `
 
 export const PAIRS_HISTORICAL_BULK = (block, pairs) => {
-  let pairsString = `[`
-  pairs.map(pair => {
-    return (pairsString += `"${pair}"`)
-  })
-  pairsString += ']'
+  const pairsString = `[${pairs.map(pair => JSON.stringify(pair)).join(',')}]`
   let queryString = `
   query pairs {
     pairs(first: 200, where: {id_in: ${pairsString}}, block: {number: ${block}}, orderBy: trackedReserveETH, orderDirection: desc) {

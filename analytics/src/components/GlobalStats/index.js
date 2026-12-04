@@ -19,12 +19,6 @@ const fadeUp = keyframes`
   to { opacity: 1; transform: translateY(0); }
 `
 
-const glow = keyframes`
-  0% { box-shadow: 0 0 0 rgba(255,255,255,0); }
-  50% { box-shadow: 0 6px 18px rgba(33,114,229,0.08); }
-  100% { box-shadow: 0 0 0 rgba(255,255,255,0); }
-`
-
 const StatGrid = styled.div`
   display: flex;
   gap: 0.6rem;
@@ -33,15 +27,20 @@ const StatGrid = styled.div`
 `
 
 const StatCard = styled.div`
-  background: ${({ theme }) => theme.bg3};
-  border-radius: 8px;
+  background: ${({ theme }) => theme.bg1};
+  border: 1px solid ${({ theme }) => theme.bg3};
+  border-radius: 14px;
   padding: 8px 12px;
   display: flex;
   flex-direction: column;
   min-width: 140px;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  box-shadow: none;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
   animation: ${fadeUp} 360ms ease both;
-  &:hover { transform: translateY(-4px); animation: ${glow} 1.6s ease infinite; }
+  &:hover {
+    transform: translateY(-3px);
+    border-color: ${({ theme }) => theme.primary1};
+  }
 `
 
 const Label = styled.div`
@@ -59,24 +58,21 @@ const Value = styled.div`
 export default function GlobalStats() {
   const below816 = useMedia('(max-width: 816px)')
 
- // const [setShowPriceCard] = useState(false)
-
   const { oneDayVolumeUSD, oneDayTxns, pairCount, totalVolumeUSD } = useGlobalData()
   const [ethPrice] = useEthPrice()
 
   const ethVal = ethPrice || 0
   const txnsVal = oneDayTxns || 0
   const pairsVal = pairCount || 0
+  const dailyVolumeVal = Number(oneDayVolumeUSD ?? 0)
   const fees24Val = (oneDayVolumeUSD || 0) * 0.003
   const feesAllVal = (totalVolumeUSD || 0) * 0.003
-  const totalVolumeVal = totalVolumeUSD || 0
 
   const animEth = useCountUp(ethVal, 800)
   const animTxns = useCountUp(txnsVal, 900)
   const animPairs = useCountUp(pairsVal, 900)
   const animFees24 = useCountUp(fees24Val, 900)
   const animFeesAll = useCountUp(feesAllVal, 900)
-  const animTotalVol = useCountUp(totalVolumeVal, 900)
 
   return (
     <Header>
@@ -99,6 +95,11 @@ export default function GlobalStats() {
             </StatCard>
 
             <StatCard>
+              <Label>Trading Volume (24H)</Label>
+              <Value>{Number.isFinite(dailyVolumeVal) ? formattedNum(dailyVolumeVal, true) : '—'}</Value>
+            </StatCard>
+
+            <StatCard>
               <Label>Fees (24H)</Label>
               <Value>{formattedNum(animFees24, true)}</Value>
             </StatCard>
@@ -109,8 +110,10 @@ export default function GlobalStats() {
             </StatCard>
 
             <StatCard>
-              <Label>Total Volume All (USD)</Label>
-              <Value>{formattedNum(animTotalVol, true)}</Value>
+              <Label>Trading Volume (All-Time)</Label>
+              <Value>
+                {Number.isFinite(Number(totalVolumeUSD)) ? formattedNum(Number(totalVolumeUSD), true) : '—'}
+              </Value>
             </StatCard>
           </StatGrid>
         </RowFixed>

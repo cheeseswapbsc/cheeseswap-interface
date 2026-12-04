@@ -3,7 +3,7 @@ import { createChart, CrosshairMode } from 'lightweight-charts'
 import dayjs from 'dayjs'
 import { formattedNum } from '../../utils'
 import { usePrevious } from 'react-use'
-import styled from 'styled-components'
+import styled, { useTheme } from 'styled-components'
 import { Play } from 'react-feather'
 import { useDarkModeManager } from '../../contexts/LocalStorage'
 
@@ -34,6 +34,7 @@ const CandleStickChart = ({
   margin = true,
   valueFormatter = val => formattedNum(val, true)
 }) => {
+  const theme = useTheme()
   // reference for DOM element to create with chart
   const ref = useRef()
 
@@ -62,7 +63,7 @@ const CandleStickChart = ({
   const dataPrev = usePrevious(data)
 
   const [darkMode] = useDarkModeManager()
-  const textColor = darkMode ? 'white' : 'black'
+  const textColor = theme.text1
   const previousTheme = usePrevious(darkMode)
 
   // reset the chart if theme switches
@@ -100,21 +101,21 @@ const CandleStickChart = ({
         },
         grid: {
           vertLines: {
-            color: 'rgba(197, 203, 206, 0.5)'
+            color: theme.bg3
           },
           horzLines: {
-            color: 'rgba(197, 203, 206, 0.5)'
+            color: theme.bg3
           }
         },
         crosshair: {
           mode: CrosshairMode.Normal
         },
         rightPriceScale: {
-          borderColor: 'rgba(197, 203, 206, 0.8)',
+          borderColor: theme.bg3,
           visible: true
         },
         timeScale: {
-          borderColor: 'rgba(197, 203, 206, 0.8)'
+          borderColor: theme.bg3
         },
         localization: {
           priceFormatter: val => formattedNum(val)
@@ -122,12 +123,12 @@ const CandleStickChart = ({
       })
 
       var candleSeries = chart.addCandlestickSeries({
-        upColor: 'green',
-        downColor: 'red',
-        borderDownColor: 'red',
-        borderUpColor: 'green',
-        wickDownColor: 'red',
-        wickUpColor: 'green'
+        upColor: theme.primary1,
+        downColor: theme.red1,
+        borderDownColor: theme.red1,
+        borderUpColor: theme.primary1,
+        wickDownColor: theme.red1,
+        wickUpColor: theme.primary1
       })
 
       candleSeries.setData(formattedData)

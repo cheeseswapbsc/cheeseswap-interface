@@ -1,6 +1,6 @@
 import React from 'react'
 import 'feather-icons'
-import styled from 'styled-components'
+import styled, { useTheme } from 'styled-components'
 import { Text } from 'rebass'
 import { AlertTriangle } from 'react-feather'
 import { RowBetween, RowFixed } from '../Row'
@@ -12,10 +12,10 @@ import { useMedia } from 'react-use'
 
 const WarningWrapper = styled.div`
   border-radius: 20px;
-  border: 2px solid #f82d3a;
-  background: rgba(248, 45, 58, 0.05);
+  border: 1px solid ${({ theme }) => theme.red1};
+  background: ${({ theme }) => theme.bg1};
   padding: 1rem;
-  color: #f82d3a;
+  color: ${({ theme }) => theme.red1};
   display: ${({ show }) => !show && 'none'};
   margin: 0 2rem 2rem 2rem;
   position: relative;
@@ -29,10 +29,11 @@ const WarningWrapper = styled.div`
 const StyledWarningIcon = styled(AlertTriangle)`
   min-height: 20px;
   min-width: 20px;
-  stroke: red;
+  stroke: ${({ theme }) => theme.red1};
 `
 
 export default function Warning({ type, show, setShow, address }) {
+  const theme = useTheme()
   const below800 = useMedia('(max-width: 800px)')
 
   const textContent = below800 ? (
@@ -71,7 +72,6 @@ export default function Warning({ type, show, setShow, address }) {
               <Link
                 fontWeight={700}
                 lineHeight={'145.23%'}
-                color={'#2172E5'}
                 href={'https://bscscan.com/address/' + address}
                 target="_blank"
               >
@@ -80,7 +80,7 @@ export default function Warning({ type, show, setShow, address }) {
             </Hover>
             <RowBetween style={{ marginTop: '20px' }}>
               <div />
-              <ButtonDark color={'#f82d3a'} style={{ minWidth: '140px' }} onClick={() => setShow(false)}>
+              <ButtonDark color={theme.red1} style={{ minWidth: '140px' }} onClick={() => setShow(false)}>
                 I understand
               </ButtonDark>
             </RowBetween>
@@ -91,14 +91,13 @@ export default function Warning({ type, show, setShow, address }) {
               <Link
                 fontWeight={700}
                 lineHeight={'145.23%'}
-                color={'#2172E5'}
                 href={'https://bscscan.com/address/' + address}
                 target="_blank"
               >
                 View {type === 'token' ? 'token' : 'pair'} contract on BscScan
               </Link>
             </Hover>
-            <ButtonDark color={'#f82d3a'} style={{ minWidth: '140px' }} onClick={() => setShow(false)}>
+            <ButtonDark color={theme.red1} style={{ minWidth: '140px' }} onClick={() => setShow(false)}>
               I understand
             </ButtonDark>
           </RowBetween>

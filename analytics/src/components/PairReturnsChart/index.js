@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import styled from 'styled-components'
+import styled, { useTheme } from 'styled-components'
 import { XAxis, YAxis, ResponsiveContainer, Tooltip, LineChart, Line, CartesianGrid } from '../../utils/rechartsCompat'
 import { AutoRow, RowBetween } from '../Row'
 
@@ -12,7 +12,6 @@ import { useUserPositionChart } from '../../contexts/User'
 import { useTimeframe } from '../../contexts/Application'
 import LocalLoader from '../LocalLoader'
 import { useColor } from '../../hooks'
-import { useDarkModeManager } from '../../contexts/LocalStorage'
 
 const ChartWrapper = styled.div`
   max-height: 420px;
@@ -35,6 +34,7 @@ const CHART_VIEW = {
 }
 
 const PairReturnsChart = ({ account, position }) => {
+  const theme = useTheme()
   let data = useUserPositionChart(position, account)
 
   const [timeWindow, setTimeWindow] = useTimeframe()
@@ -51,8 +51,7 @@ const PairReturnsChart = ({ account, position }) => {
 
   const aspect = below600 ? 60 / 42 : 60 / 16
 
-  const [darkMode] = useDarkModeManager()
-  const textColor = darkMode ? 'white' : 'black'
+  const textColor = theme.text1
 
   return (
     <ChartWrapper>
@@ -103,7 +102,7 @@ const PairReturnsChart = ({ account, position }) => {
                 <stop offset="95%" stopColor={color} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" />
+            <CartesianGrid strokeDasharray="3 3" stroke={theme.bg3} />
             <XAxis
               tickLine={false}
               axisLine={false}
@@ -134,8 +133,9 @@ const PairReturnsChart = ({ account, position }) => {
               contentStyle={{
                 padding: '10px 14px',
                 borderRadius: 10,
-                borderColor: color,
-                color: 'black'
+                border: `1px solid ${theme.bg3}`,
+                backgroundColor: theme.bg1,
+                color: theme.text1
               }}
               wrapperStyle={{ top: -70, left: -10 }}
             />

@@ -21,7 +21,7 @@ import { useMedia } from 'react-use'
 import Search from '../components/Search'
 
 const AccountWrapper = styled.div`
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: ${({ theme }) => theme.bg2};
   padding: 6px 16px;
   border-radius: 100px;
   display: flex;
@@ -38,7 +38,7 @@ const DashboardWrapper = styled.div`
 const DropdownWrapper = styled.div`
   position: relative;
   margin-bottom: 1rem;
-  border: 1px solid #edeef2;
+  border: 1px solid ${({ theme }) => theme.bg3};
   border-radius: 12px;
 `
 
@@ -52,7 +52,7 @@ const Flyout = styled.div`
   border-bottom-right-radius: 10px;
   border-bottom-left-radius: 10px;
   padding-top: 4px;
-  border: 1px solid #edeef2;
+  border: 1px solid ${({ theme }) => theme.bg3};
   border-top: none;
 `
 
@@ -155,7 +155,7 @@ function AccountPage({ account }) {
       <ContentWrapper>
         <RowBetween>
           <TYPE.body>
-            <BasicLink to="/accounts">{'Accounts '}</BasicLink>→{' '}
+            <BasicLink to="/analytics/accounts">{'Accounts '}</BasicLink>→{' '}
             <Link lineHeight={'145.23%'} href={'https://bscscan.com/address/' + account} target="_blank">
               {' '}
               {account?.slice(0, 42)}{' '}

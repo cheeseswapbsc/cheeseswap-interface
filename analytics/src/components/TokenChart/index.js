@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
-import styled from 'styled-components'
+import styled, { useTheme } from 'styled-components'
 import { Area, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart, LineChart, BarChart, Bar } from '../../utils/rechartsCompat'
 import { AutoRow, RowBetween, RowFixed } from '../Row'
 
@@ -15,7 +15,6 @@ import CandleStickChart from '../CandleChart'
 import LocalLoader from '../LocalLoader'
 import { AutoColumn } from '../Column'
 import { Activity } from 'react-feather'
-import { useDarkModeManager } from '../../contexts/LocalStorage'
 
 const ChartWrapper = styled.div`
   height: 100%;
@@ -44,13 +43,13 @@ const DATA_FREQUENCY = {
 }
 
 const TokenChart = ({ address, color, base }) => {
+  const theme = useTheme()
   // settings for the window and candle width
   const [chartFilter, setChartFilter] = useState(CHART_VIEW.PRICE)
   // default to line chart for price view
   const [frequency, setFrequency] = useState(DATA_FREQUENCY.LINE)
 
-  const [darkMode] = useDarkModeManager()
-  const textColor = darkMode ? 'white' : 'black'
+  const textColor = theme.text1
 
   // reset view on new address
   const addressPrev = usePrevious(address)
@@ -289,8 +288,9 @@ const TokenChart = ({ address, color, base }) => {
               contentStyle={{
                 padding: '10px 14px',
                 borderRadius: 10,
-                borderColor: color,
-                color: 'black'
+                border: `1px solid ${theme.bg3}`,
+                backgroundColor: theme.bg1,
+                color: theme.text1
               }}
               wrapperStyle={{ top: -70, left: -10 }}
             />
@@ -344,8 +344,9 @@ const TokenChart = ({ address, color, base }) => {
                 contentStyle={{
                   padding: '10px 14px',
                   borderRadius: 10,
-                  borderColor: color,
-                  color: 'black'
+                  border: `1px solid ${theme.bg3}`,
+                  backgroundColor: theme.bg1,
+                  color: theme.text1
                 }}
                 wrapperStyle={{ top: -70, left: -10 }}
               />
@@ -404,8 +405,9 @@ const TokenChart = ({ address, color, base }) => {
               contentStyle={{
                 padding: '10px 14px',
                 borderRadius: 10,
-                borderColor: color,
-                color: 'black'
+                border: `1px solid ${theme.bg3}`,
+                backgroundColor: theme.bg1,
+                color: theme.text1
               }}
               wrapperStyle={{ top: -70, left: -10 }}
             />

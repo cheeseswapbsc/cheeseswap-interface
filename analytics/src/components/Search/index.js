@@ -127,11 +127,11 @@ const Menu = styled.div`
   overflow: scroll;
   left: 0;
   padding-bottom: 20px;
-  background: ${({ theme }) => theme.bg6};
+  background: ${({ theme }) => theme.bg1};
+  border: 1px solid ${({ theme }) => theme.bg3};
   border-bottom-right-radius: 12px;
   border-bottom-left-radius: 12px;
-  box-shadow: 0px 0px 1px rgba(0, 0, 0, 0.04), 0px 4px 8px rgba(0, 0, 0, 0.04), 0px 16px 24px rgba(0, 0, 0, 0.04),
-    0px 24px 32px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 12px 30px ${({ theme }) => theme.shadow1};
   display: ${({ hide }) => hide && 'none'};
 `
 
@@ -153,11 +153,11 @@ const Heading = styled(Row)`
 `
 
 const Gray = styled.span`
-  color: #888d9b;
+  color: ${({ theme }) => theme.text3};
 `
 
 const Blue = styled.span`
-  color: #2172e5;
+  color: ${({ theme }) => theme.primary1};
   :hover {
     cursor: pointer;
   }
@@ -482,7 +482,7 @@ export const Search = ({ small = false }) => {
                 pair.token1.symbol = 'ETH'
               }
               return (
-                <BasicLink to={'/pair/' + pair.id} key={pair.id} onClick={onDismiss}>
+                <BasicLink to={'/analytics/pair/' + pair.id} key={pair.id} onClick={onDismiss}>
                   <MenuItem>
                     <DoubleTokenLogo a0={pair?.token0?.id} a1={pair?.token1?.id} margin={true} />
                     <TYPE.body style={{ marginLeft: '10px' }}>
@@ -515,7 +515,7 @@ export const Search = ({ small = false }) => {
           )}
           {filteredTokenList.slice(0, tokensShown).map(token => {
             return (
-              <BasicLink to={'/token/' + token.id} key={token.id} onClick={onDismiss}>
+              <BasicLink to={'/analytics/token/' + token.id} key={token.id} onClick={onDismiss}>
                 <MenuItem>
                   <RowFixed>
                     <TokenLogo address={token.id} style={{ marginRight: '10px' }} />

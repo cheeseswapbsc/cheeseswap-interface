@@ -134,14 +134,10 @@ export default function Menu() {
             <Award size={14} />
             Hots
           </MenuRouterLink>
-          <MenuItem
-          id="link"
-          href="https://info.cheeseswap.app/"
-          target="_blank"
-          rel="noopener noreferrer">
+          <MenuRouterLink to="/analytics/home">
             <PieChart size={14} />
             Analytics
-          </MenuItem>
+          </MenuRouterLink>
           <MenuItem
           id="link"
           href="https://discord.gg/KeFQnRmyW8"

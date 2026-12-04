@@ -10,6 +10,7 @@ import { OptionButton } from '../ButtonStyled'
 // getTimeframe not needed for 10-day local view
 import dayjs from 'dayjs'
 import { TYPE } from '../../Theme'
+import { useTheme } from 'styled-components'
 
 const CHART_VIEW = {
   VOLUME: 'Volume',
@@ -21,6 +22,7 @@ const VOLUME_WINDOW = {
   DAYS: 'DAYS',
 }
 const GlobalChart = ({ display }) => {
+  const theme = useTheme()
   // chart options
   const [chartView, setChartView] = useState(display === 'volume' ? CHART_VIEW.VOLUME : CHART_VIEW.LIQUIDITY)
 
@@ -90,7 +92,7 @@ const GlobalChart = ({ display }) => {
   return chartDataFiltered ? (
     <>
       {below800 && (
-        <DropdownSelect options={CHART_VIEW} active={chartView} setActive={setChartView} color={'#ff007a'} />
+        <DropdownSelect options={CHART_VIEW} active={chartView} setActive={setChartView} color={theme.primary1} />
       )}
 
       {/* time period selectors: rendered below the charts in a compact size */}

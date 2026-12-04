@@ -3,7 +3,6 @@ import React, { createContext, useContext, useReducer, useMemo, useCallback, use
 import { client } from '../apollo/client'
 import { queryWithCache } from '../utils/queryCache'
 import {
-  PAIR_DATA,
   PAIR_CHART,
   FILTERED_TRANSACTIONS,
   PAIRS_CURRENT,
@@ -177,29 +176,54 @@ export default function Provider({ children }) {
   )
 }
 
-async function getBulkPairData(pairList, ethPrice) {
+async function getBulkPairData(pairList, ethPrice, currentPairs) {
+  if (!pairList?.length || (currentPairs && currentPairs.length === 0)) {
+    return []
+  }
+
   const [t1, t2, tWeek] = getTimestampsForChanges()
-  let [{ number: b1 }, { number: b2 }, { number: bWeek }] = await getBlocksFromTimestamps([t1, t2, tWeek])
 
   try {
-    let current = await queryWithCache(client, {
-      query: PAIRS_BULK,
-      variables: {
-        allPairs: pairList
-      },
-      fetchPolicy: 'cache-first'
-    })
+    let pairs = currentPairs
+    if (!Array.isArray(pairs)) {
+      const current = await queryWithCache(client, {
+        query: PAIRS_BULK,
+        variables: {
+          allPairs: pairList
+        },
+        fetchPolicy: 'cache-first'
+      })
+      pairs = current?.data?.pairs
+    }
+
+    if (!Array.isArray(pairs)) {
+      throw new Error('Pair analytics query returned no pair data')
+    }
+
+    let blocks = []
+    try {
+      blocks = await getBlocksFromTimestamps([t1, t2, tWeek])
+    } catch (error) {
+      console.warn('Unable to load historical pair blocks; showing current pair data', error)
+    }
+    const blockForTimestamp = timestamp => blocks.find(block => Number(block.timestamp) === timestamp)?.number
+    const b1 = blockForTimestamp(t1)
+    const b2 = blockForTimestamp(t2)
+    const bWeek = blockForTimestamp(tWeek)
 
     let [oneDayResult, twoDayResult, oneWeekResult] = await Promise.all(
       [b1, b2, bWeek].map(async block => {
-          try {
+        if (!block) {
+          return { data: { pairs: [] } }
+        }
+        try {
           let result = await queryWithCache(client, {
             query: PAIRS_HISTORICAL_BULK(block, pairList),
             fetchPolicy: 'cache-first'
           })
           return result
         } catch (e) {
-          console.log('Error fetching historical pair data for block', block, e)
+          console.warn('Error fetching historical pair data for block', block, e)
           return { data: { pairs: [] } }
         }
       })
@@ -217,45 +241,20 @@ async function getBulkPairData(pairList, ethPrice) {
       return { ...obj, [cur.id]: cur }
     }, {})
 
-    let pairData = await Promise.all(
-      current &&
-        current.data.pairs.map(async pair => {
-          let data = pair
-          let oneDayHistory = oneDayData?.[pair.id]
-          if (!oneDayHistory) {
-            let newData = await queryWithCache(client, {
-              query: PAIR_DATA(pair.id, b1),
-              fetchPolicy: 'cache-first'
-            })
-            oneDayHistory = newData?.data?.pairs?.[0]
-          }
-          let twoDayHistory = twoDayData?.[pair.id]
-          if (!twoDayHistory) {
-            let newData = await queryWithCache(client, {
-              query: PAIR_DATA(pair.id, b2),
-              fetchPolicy: 'cache-first'
-            })
-            twoDayHistory = newData?.data?.pairs?.[0]
-          }
-          let oneWeekHistory = oneWeekData?.[pair.id]
-          if (!oneWeekHistory) {
-            let newData = await queryWithCache(client, {
-              query: PAIR_DATA(pair.id, bWeek),
-              fetchPolicy: 'cache-first'
-            })
-            oneWeekHistory = newData?.data?.pairs?.[0]
-          }
-          data = parseData(data, oneDayHistory, twoDayHistory, oneWeekHistory, ethPrice, b1)
-          return data
-        })
-    )
-    return pairData
+    return pairs.map(pair => {
+      const createdAt = Number(pair.createdAtTimestamp)
+      const oneDayHistory = oneDayData?.[pair.id] || (createdAt > t1 ? undefined : pair)
+      const twoDayHistory = twoDayData?.[pair.id] || (createdAt > t2 ? undefined : pair)
+      const oneWeekHistory = oneWeekData?.[pair.id] || (createdAt > tWeek ? undefined : pair)
+      return parseData(pair, oneDayHistory, twoDayHistory, oneWeekHistory, Number(ethPrice) || 0, t1, tWeek)
+    })
   } catch (e) {
-    console.log(e)
+    console.error('Unable to fetch top pair analytics', e)
+    return []
   }
 }
 
-function parseData(data, oneDayData, twoDayData, oneWeekData, ethPrice, oneDayBlock) {
+function parseData(data, oneDayData, twoDayData, oneWeekData, ethPrice, oneDayTimestamp, oneWeekTimestamp) {
   // Clone the data object to avoid "Object is not extensible" errors from Apollo cache
   const pairData = { ...data }
   
@@ -284,13 +283,10 @@ function parseData(data, oneDayData, twoDayData, oneWeekData, ethPrice, oneDayBl
   pairData.liquidityChangeUSD = getPercentChange(pairData.reserveUSD, oneDayData?.reserveUSD)
 
   // format if pair hasnt existed for a day or a week
-  if (!oneDayData && pairData && pairData.createdAtBlockNumber > oneDayBlock) {
+  if (!oneDayData && pairData && Number(pairData.createdAtTimestamp) > oneDayTimestamp) {
     pairData.oneDayVolumeUSD = parseFloat(pairData.volumeUSD)
   }
-  if (!oneDayData && pairData) {
-    pairData.oneDayVolumeUSD = parseFloat(pairData.volumeUSD)
-  }
-  if (!oneWeekData && pairData) {
+  if (!oneWeekData && pairData && Number(pairData.createdAtTimestamp) > oneWeekTimestamp) {
     pairData.oneWeekVolumeUSD = parseFloat(pairData.volumeUSD)
   }
   
@@ -470,24 +466,21 @@ export function Updater() {
   const [ethPrice] = useEthPrice()
   useEffect(() => {
     async function getData() {
-      // get top pairs by reserves
-      let {
-        data: { pairs }
-      } = await queryWithCache(client, {
+      const result = await queryWithCache(client, {
         query: PAIRS_CURRENT,
         fetchPolicy: 'cache-first'
       })
 
-      // format as array of addresses
-      const formattedPairs = pairs.map(pair => {
-        return pair.id
-      })
+      const pairs = result?.data?.pairs
+      if (!Array.isArray(pairs)) {
+        throw new Error('Top pairs query returned no pair list')
+      }
 
-      // get data for every pair in list
-      let topPairs = await getBulkPairData(formattedPairs, ethPrice)
-      topPairs && updateTopPairs(topPairs)
+      const formattedPairs = pairs.slice(0, 20).map(pair => pair.id)
+      let topPairs = await getBulkPairData(formattedPairs, ethPrice, pairs.slice(0, 20))
+      updateTopPairs(topPairs || [])
     }
-    ethPrice && getData()
+    getData().catch(error => console.error('Unable to load top pairs', error))
   }, [ethPrice, updateTopPairs])
   return null
 }

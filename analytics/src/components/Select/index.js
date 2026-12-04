@@ -1,12 +1,12 @@
-import React from 'react'
-import styled from 'styled-components'
+import React, { useMemo } from 'react'
+import styled, { useTheme } from 'styled-components'
 import PropTypes from 'prop-types'
 import { default as ReactSelect } from 'react-select'
 import { isMobile } from 'react-device-detect'
 
 import Popout from './popout'
 
-import { customStyles, customStylesMobile, customStylesTime } from './styles'
+import { createSelectStyles } from './styles'
 
 const MenuLabel = styled.div`
   display: flex;
@@ -27,10 +27,11 @@ const LogoBox = styled.div`
 `
 
 const CustomMenu = styled.div`
-  background-color: white;
+  background-color: ${({ theme }) => theme.bg1};
+  border: 1px solid ${({ theme }) => theme.bg3};
   position: absolute;
   border-radius: 16px;
-  box-shadow: 0 4px 8px 0 rgba(47, 128, 237, 0.1), 0 0 0 0.5px var(--c-zircon);
+  box-shadow: 0 8px 24px ${({ theme }) => theme.shadow1};
   overflow: hidden;
   padding: 0;
   width: 180px;
@@ -43,7 +44,7 @@ const FixedToggle = styled.div`
   position: absolute;
   height: 24px;
   z-index: 10;
-  background-color: white;
+  background-color: ${({ theme }) => theme.bg1};
   width: 100%;
   top: 8px;
   display: flex;
@@ -70,6 +71,10 @@ function customFilter(option, searchText) {
 }
 
 const Select = ({ options, onChange, setCapEth, capEth, tokenSelect = false, placeholder, ...rest }) => {
+  const theme = useTheme()
+  const selectStyles = useMemo(() => createSelectStyles(theme, { mobile: isMobile }), [theme])
+  const timeStyles = useMemo(() => createSelectStyles(theme, { time: true }), [theme])
+
   return tokenSelect ? (
     <ReactSelect
       placeholder={placeholder}
@@ -84,7 +89,7 @@ const Select = ({ options, onChange, setCapEth, capEth, tokenSelect = false, pla
           <LabelBox>{option.label}</LabelBox>
         </MenuLabel>
       )}
-      styles={isMobile ? customStylesMobile : customStyles}
+      styles={selectStyles}
       {...rest}
       components={{
         DropdownIndicator: () => (
@@ -118,7 +123,7 @@ const Select = ({ options, onChange, setCapEth, capEth, tokenSelect = false, pla
       isSearchable={true}
       onChange={onChange}
       options={options}
-      styles={customStylesTime}
+      styles={timeStyles}
       {...rest}
     />
   )

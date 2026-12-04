@@ -214,7 +214,7 @@ export default function Provider({ children }) {
  */
 async function getGlobalData(ethPrice, oldEthPrice) {
   // data for each day , historic data used for % changes
-  let data = {}
+  let data
   let out
   let oneDayData = {}
   let twoDayData = {}
@@ -228,12 +228,19 @@ async function getGlobalData(ethPrice, oldEthPrice) {
     const utcTwoWeeksBack = utcCurrentTime.subtract(2, 'week').unix()
 
     // get the blocks needed for time travel queries
-    let [oneDayBlock, twoDayBlock, oneWeekBlock, twoWeekBlock] = await getBlocksFromTimestamps([
+    const timestamps = [
       utcOneDayBack,
       utcTwoDaysBack,
       utcOneWeekBack,
       utcTwoWeeksBack
-    ])
+    ]
+    const blocks = await getBlocksFromTimestamps(timestamps)
+    const blockForTimestamp = timestamp =>
+      blocks.find(block => Number(block.timestamp) === timestamp)?.number
+    const oneDayBlock = blockForTimestamp(utcOneDayBack)
+    const twoDayBlock = blockForTimestamp(utcTwoDaysBack)
+    const oneWeekBlock = blockForTimestamp(utcOneWeekBack)
+    const twoWeekBlock = blockForTimestamp(utcTwoWeeksBack)
 
     // fetch the global data
     let result = await queryWithCache(client, {
@@ -241,24 +248,23 @@ async function getGlobalData(ethPrice, oldEthPrice) {
       fetchPolicy: 'cache-first'
     })
     
-    console.log('Global data result:', result)
-    console.log('Factories:', result?.data?.uniswapFactories)
     data = result?.data?.uniswapFactories?.[0]
     // create a shallow copy to avoid mutating read-only objects returned by Apollo
     out = data ? { ...data } : data
     
     if (!data) {
-      console.error('No factory data found! Check if FACTORY_ADDRESS is correct and factory exists in subgraph')
+      console.error('No factory data returned by the CheeseSwap subgraph')
+      return undefined
     }
 
     // fetch the historical data - wrap in try-catch for block range errors
     try {
-      if (oneDayBlock?.number) {
+      if (oneDayBlock) {
         let oneDayResult = await queryWithCache(client, {
-          query: GLOBAL_DATA(oneDayBlock.number),
+          query: GLOBAL_DATA(oneDayBlock),
           fetchPolicy: 'cache-first'
         })
-        oneDayData = oneDayResult?.data?.uniswapFactories?.[0]
+        oneDayData = oneDayResult?.data?.uniswapFactories?.[0] || data
       } else {
         console.log('One day block not available, using current data')
         oneDayData = data
@@ -269,12 +275,12 @@ async function getGlobalData(ethPrice, oldEthPrice) {
     }
 
     try {
-      if (twoDayBlock?.number) {
+      if (twoDayBlock) {
         let twoDayResult = await queryWithCache(client, {
-          query: GLOBAL_DATA(twoDayBlock.number),
+          query: GLOBAL_DATA(twoDayBlock),
           fetchPolicy: 'cache-first'
         })
-        twoDayData = twoDayResult?.data?.uniswapFactories?.[0]
+        twoDayData = twoDayResult?.data?.uniswapFactories?.[0] || data
       } else {
         console.log('Two day block not available, using current data')
         twoDayData = data
@@ -286,12 +292,12 @@ async function getGlobalData(ethPrice, oldEthPrice) {
 
     let oneWeekData = data
     try {
-      if (oneWeekBlock?.number) {
+      if (oneWeekBlock) {
         let oneWeekResult = await queryWithCache(client, {
-          query: GLOBAL_DATA(oneWeekBlock.number),
+          query: GLOBAL_DATA(oneWeekBlock),
           fetchPolicy: 'cache-first'
         })
-        oneWeekData = oneWeekResult?.data?.uniswapFactories?.[0]
+        oneWeekData = oneWeekResult?.data?.uniswapFactories?.[0] || data
       } else {
         console.log('One week block not available, using current data')
       }
@@ -301,12 +307,12 @@ async function getGlobalData(ethPrice, oldEthPrice) {
 
     let twoWeekData = data
     try {
-      if (twoWeekBlock?.number) {
+      if (twoWeekBlock) {
         let twoWeekResult = await queryWithCache(client, {
-          query: GLOBAL_DATA(twoWeekBlock.number),
+          query: GLOBAL_DATA(twoWeekBlock),
           fetchPolicy: 'cache-first'
         })
-        twoWeekData = twoWeekResult?.data?.uniswapFactories?.[0]
+        twoWeekData = twoWeekResult?.data?.uniswapFactories?.[0] || data
       } else {
         console.log('Two week block not available, using current data')
       }
@@ -334,10 +340,14 @@ async function getGlobalData(ethPrice, oldEthPrice) {
       )
 
       // format the total liquidity in USD on the copied object
-      out.totalLiquidityUSD = data.totalLiquidityETH * ethPrice
+      const currentEthPrice = Number(ethPrice) || 0
+      const previousEthPrice = Number(oldEthPrice) || currentEthPrice
+      const currentLiquidityUSD = Number(data.totalLiquidityETH) * currentEthPrice
+      const previousLiquidityUSD = Number(oneDayData.totalLiquidityETH) * previousEthPrice
+      out.totalLiquidityUSD = currentLiquidityUSD
       const liquidityChangeUSD = getPercentChange(
-        data.totalLiquidityETH * ethPrice,
-        oneDayData.totalLiquidityETH * oldEthPrice
+        currentLiquidityUSD,
+        previousLiquidityUSD
       )
 
       // add relevant fields with the calculated amounts onto the copy
@@ -350,7 +360,7 @@ async function getGlobalData(ethPrice, oldEthPrice) {
       out.txnChange = txnChange
     }
   } catch (e) {
-    console.log(e)
+    console.error('Unable to fetch global analytics data', e)
   }
 
   // return the copied object with calculated fields if available

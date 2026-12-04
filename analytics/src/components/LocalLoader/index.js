@@ -1,5 +1,6 @@
 import React from 'react'
 import styled, { css, keyframes } from 'styled-components'
+import logo from '../../assets/logo.png'
 
 const rotate = keyframes`
   0% { transform: scale(1); }
@@ -31,7 +32,7 @@ const Loader = styled.div`
 const LocalLoader = ({ fill }) => {
   return (
     <Loader fill={fill}>
-      <img src={require('../../assets/logo.png')} alt="loading-icon" />
+      <img src={logo} alt="loading-icon" />
     </Loader>
   )
 }

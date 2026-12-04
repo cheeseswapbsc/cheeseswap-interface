@@ -5,8 +5,9 @@ import styled from 'styled-components'
 import { Text } from 'rebass'
 import getTheme from './theme'
 
-export default function ThemeProvider({ children }) {
-  const [darkMode] = useDarkModeManager()
+export default function ThemeProvider({ children, darkMode: darkModeOverride }) {
+  const [localDarkMode] = useDarkModeManager()
+  const darkMode = typeof darkModeOverride === 'boolean' ? darkModeOverride : localDarkMode
 
   return <StyledComponentsThemeProvider theme={getTheme(darkMode)}>{children}</StyledComponentsThemeProvider>
 }
@@ -91,24 +92,13 @@ export const ThemedBackground = styled.div`
 `
 
 export const GlobalStyle = createGlobalStyle`
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap');
-  html { font-family: 'Noto Sans', sans-serif; }
-  @supports (font-variation-settings: normal) {
-    html { font-family: 'Noto Sans', sans-serif; }
+  .analytics-root {
+    color: ${({ theme }) => theme.text1};
+    font-family: inherit;
+    min-height: 100%;
   }
 
-  html,
-  body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    font-size: 14px;
-    font-weight: 600;
-    background-color: ${({ theme }) => theme.bg6};
-  }
-
-  a {
+  .analytics-root a {
     text-decoration: none;
 
     :hover {
@@ -116,56 +106,40 @@ export const GlobalStyle = createGlobalStyle`
     }
   }
 
-
-.three-line-legend {
-	width: 100%;
-	height: 70px;
-	position: absolute;
-	padding: 8px;
-	font-size: 16px;
-	color: #20262E;
-	background-color: rgba(255, 255, 255, 0.23);
-	text-align: left;
-	z-index: 10;
-  pointer-events: none;
-}
-
-.three-line-legend-dark {
-	width: 100%;
-	height: 70px;
-	position: absolute;
-	padding: 8px;
-	font-size: 16px;
-	color: white;
-	background-color: rgba(255, 255, 255, 0.23);
-	text-align: left;
-	z-index: 10;
-  pointer-events: none;
-}
-
-@media screen and (max-width: 800px) {
-  .three-line-legend {
-    display: none !important;
+  .analytics-root .three-line-legend {
+    width: 100%;
+    height: 70px;
+    position: absolute;
+    padding: 8px;
+    font-size: 16px;
+    color: ${({ theme }) => theme.text1};
+    background-color: ${({ theme }) => theme.bg2};
+    text-align: left;
+    z-index: 10;
+    pointer-events: none;
   }
-}
 
-.tv-lightweight-charts{
-  width: 100% !important;
+  .analytics-root .three-line-legend-dark {
+    width: 100%;
+    height: 70px;
+    position: absolute;
+    padding: 8px;
+    font-size: 16px;
+    color: ${({ theme }) => theme.text1};
+    background-color: ${({ theme }) => theme.bg2};
+    text-align: left;
+    z-index: 10;
+    pointer-events: none;
+  }
 
+  @media screen and (max-width: 800px) {
+    .analytics-root .three-line-legend {
+      display: none !important;
+    }
+  }
 
-  & > * {
+  .analytics-root .tv-lightweight-charts,
+  .analytics-root .tv-lightweight-charts > * {
     width: 100% !important;
-  }
-}
-
-
-  html {
-    font-size: 1rem;
-    font-variant: none;
-    color: 'black';
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-    height: 100%;
   }
 `

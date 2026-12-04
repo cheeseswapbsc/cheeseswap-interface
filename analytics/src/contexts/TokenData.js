@@ -748,7 +748,10 @@ export function useTokenChartData(tokenAddress) {
 
       // proactively fetch as much historical data as possible (costly)
       // Use a Web Worker where available so heavy network + processing doesn't block the UI/debugger.
-      const SUBGRAPH_URL = process.env.REACT_APP_CHEESESWAP_SUBGRAPH || 'https://api.thegraph.com/subgraphs/name/pancakeswap/exchange-v2'
+      const SUBGRAPH_URL =
+        import.meta.env.REACT_APP_CHEESESWAP_SUBGRAPH ||
+        import.meta.env.REACT_APP_TRANSACTIONS_SUBGRAPH_URL ||
+        'https://api.thegraph.com/subgraphs/name/cheeseswapbsc/cheeseswap-subgraph'
 
       const startWorkerFetch = () => {
         const workerScript = `

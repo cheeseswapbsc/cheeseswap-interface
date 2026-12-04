@@ -6,7 +6,7 @@ const Attribution = () => (
       Github
     </a>{' '}
     |{' '}
-    <a href="https://cheeseswap.app" rel="noopener noreferrer" target="_blank">
+    <a href="/#/swap">
       CheeseSwap
     </a>{' '}
     |{' '}

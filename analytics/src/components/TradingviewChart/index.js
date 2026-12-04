@@ -15,9 +15,8 @@ import {
 } from 'chart.js'
 import zoomPlugin from 'chartjs-plugin-zoom'
 import { formattedNum } from '../../utils'
-import styled from 'styled-components'
+import styled, { useTheme } from 'styled-components'
 import { Play } from 'react-feather'
-import { useDarkModeManager } from '../../contexts/LocalStorage'
 import { IconWrapper } from '..'
 
 dayjs.extend(utc)
@@ -50,6 +49,7 @@ const ValueBlock = styled.div`
 const ChartWrapper = styled.div``
 
 const TradingViewChart = ({ type = 'BAR', data, base, baseChange, field, title, width, useWeekly = false, defaultWindow = 30 }) => {
+  const theme = useTheme()
   // parse and format input data
   const _rawFormatted = (data || []).map(entry => {
     const value = parseFloat(entry[field])
@@ -88,8 +88,7 @@ const TradingViewChart = ({ type = 'BAR', data, base, baseChange, field, title, 
   // color bars by up/down compared to previous value
   const backgroundColors = values.map((v, i) => {
     const prev = i > 0 ? values[i - 1] : v
-          // brighter green and red for more contrast
-          return v >= prev ? '#00C853' : '#FF3B30'
+    return v >= prev ? theme.primary1 : theme.red1
   })
 
   // simple hex adjuster: darken or lighten by percent (0-1). For dark mode we lighten borders, otherwise darken.
@@ -115,10 +114,9 @@ const TradingViewChart = ({ type = 'BAR', data, base, baseChange, field, title, 
     return `#${rr}${gg}${bb}`
   }
 
-  const [darkMode] = useDarkModeManager()
-  const textColor = darkMode ? '#FFFFFF' : '#111827'
+  const textColor = theme.text1
   // increase border contrast a bit more for clarity
-  const borderColors = backgroundColors.map(c => adjustHex(c, 0.35, !!darkMode))
+  const borderColors = backgroundColors.map(c => adjustHex(c, 0.35, false))
 
   // Chart.js dataset (provide full data but limit visible range with x.min/x.max)
   const chartData = {
@@ -179,7 +177,7 @@ const TradingViewChart = ({ type = 'BAR', data, base, baseChange, field, title, 
       },
       y: {
         ticks: { color: textColor },
-        grid: { color: 'rgba(0,0,0,0.06)' }
+        grid: { color: theme.bg3 }
       }
     }
   }
@@ -187,7 +185,7 @@ const TradingViewChart = ({ type = 'BAR', data, base, baseChange, field, title, 
   const displayValue = formattedNum(base ?? 0, true)
   const pct = typeof baseChange === 'number' ? baseChange.toFixed(2) : '0.00'
   const pctText = (pct > 0 ? '+' : '') + pct + '%'
-  const pctColor = parseFloat(pct) >= 0 ? '#10B981' : '#EF4444'
+  const pctColor = parseFloat(pct) >= 0 ? theme.primary1 : theme.red1
 
   const height = 300
 

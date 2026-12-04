@@ -1,17 +1,18 @@
 import { ApolloClient, InMemoryCache, HttpLink } from '@apollo/client'
 
 // The Graph Production API configuration
-const GRAPH_API_KEY = process.env.REACT_APP_GRAPH_API_KEY
+const GRAPH_API_KEY = import.meta.env.REACT_APP_GRAPH_API_KEY
 
 // CheeseSwap subgraph endpoints
 // If using production gateway, API key should be in the URL or headers
 const CHEESESWAP_SUBGRAPH_URL = 
-  process.env.REACT_APP_CHEESESWAP_SUBGRAPH || 
-  'https://api.thegraph.com/subgraphs/name/pancakeswap/exchange-v2'
+  import.meta.env.REACT_APP_CHEESESWAP_SUBGRAPH ||
+  import.meta.env.REACT_APP_TRANSACTIONS_SUBGRAPH_URL ||
+  'https://api.thegraph.com/subgraphs/name/cheeseswapbsc/cheeseswap-subgraph'
 
-const BSC_BLOCKS_SUBGRAPH_URL = 
-  process.env.REACT_APP_BLOCKS_SUBGRAPH ||
-  'https://api.thegraph.com/subgraphs/name/pancakeswap/blocks'
+const BSC_BLOCKS_SUBGRAPH_URL = import.meta.env.REACT_APP_BLOCKS_SUBGRAPH || CHEESESWAP_SUBGRAPH_URL
+
+export const isBlocksSubgraphConfigured = Boolean(import.meta.env.REACT_APP_BLOCKS_SUBGRAPH)
 
 // Create HTTP link with optional API key header
 const createHttpLink = (uri) => {

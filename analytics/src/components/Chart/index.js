@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Area, XAxis, YAxis, ResponsiveContainer, Bar, BarChart, CartesianGrid, Tooltip, AreaChart } from '../../utils/rechartsCompat'
-import styled from 'styled-components'
+import styled, { useTheme } from 'styled-components'
 import { useMedia } from 'react-use'
 import { toK, toNiceDate, toNiceDateYear } from '../../utils'
 
@@ -13,6 +13,7 @@ const ChartWrapper = styled.div`
 `
 
 const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
+  const theme = useTheme()
   const [chartData, setChartData] = useState([])
   useEffect(() => {
     setChartData([])
@@ -25,7 +26,7 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
       <ChartWrapper>
         <ResponsiveContainer aspect={isMobile ? 60 / 22 : 60 / 12}>
           <AreaChart margin={{ top: 0, right: 0, bottom: 6, left: 10 }} barCategoryGap={1} data={chartData}>
-            <CartesianGrid stroke="#f5f5f5" />
+            <CartesianGrid stroke={theme.bg3} />
             <XAxis
               tickLine={false}
               axisLine={false}
@@ -34,6 +35,7 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               minTickGap={80}
               tickFormatter={tick => toNiceDate(tick)}
               dataKey="dayString"
+              tick={{ fill: theme.text3 }}
             />
             <YAxis
               hide={isMobile}
@@ -46,6 +48,7 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               interval="preserveEnd"
               minTickGap={80}
               yAxisId={2}
+              tick={{ fill: theme.text3 }}
             />
             <YAxis
               hide={true}
@@ -66,9 +69,9 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               name={currencyUnit === 'ETH' ? 'Price (ETH/' + symbol + ')' : 'Price (USD/' + symbol + ')'}
               dataKey={currencyUnit === 'ETH' ? 'ethPerToken' : 'tokenPriceUSD'}
               yAxisId={2}
-              fill="var(--c-token)"
-              opacity={'0.4'}
-              stroke="var(--c-token)"
+              fill={theme.primary1}
+              opacity={0.28}
+              stroke={theme.primary1}
             />
             <Area
               strokeWidth={2}
@@ -77,9 +80,9 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               name={currencyUnit === 'USD' ? 'Inverse (' + symbol + '/USD)' : 'Inverse (' + symbol + '/ETH)'}
               dataKey={currencyUnit === 'USD' ? 'tokensPerUSD' : 'tokensPerEth'}
               yAxisId={3}
-              fill="var(--c-token)"
-              opacity={'0'}
-              stroke="var(--c-token)"
+              fill={theme.primary1}
+              opacity={0}
+              stroke={theme.primary1}
             />
             <Tooltip
               cursor={true}
@@ -89,7 +92,9 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               contentStyle={{
                 padding: '10px 14px',
                 borderRadius: 10,
-                borderColor: 'var(--c-zircon)'
+                border: `1px solid ${theme.bg3}`,
+                backgroundColor: theme.bg1,
+                color: theme.text1
               }}
               wrapperStyle={{ top: -70, left: -10 }}
             />
@@ -103,7 +108,7 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
       <ChartWrapper>
         <ResponsiveContainer aspect={isMobile ? 60 / 22 : 60 / 12}>
           <AreaChart margin={{ top: 0, right: 0, bottom: 6, left: 10 }} barCategoryGap={1} data={chartData}>
-            <CartesianGrid stroke="#f5f5f5" />
+            <CartesianGrid stroke={theme.bg3} />
             <XAxis
               tickLine={false}
               axisLine={false}
@@ -112,6 +117,7 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               minTickGap={80}
               tickFormatter={tick => toNiceDate(tick)}
               dataKey="dayString"
+              tick={{ fill: theme.text3 }}
             />
             <YAxis
               hide={isMobile}
@@ -124,6 +130,7 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               interval="preserveEnd"
               minTickGap={80}
               yAxisId={0}
+              tick={{ fill: theme.text3 }}
             />
             <YAxis
               hide={true}
@@ -145,7 +152,9 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               contentStyle={{
                 padding: '10px 14px',
                 borderRadius: 10,
-                borderColor: 'var(--c-zircon)'
+                border: `1px solid ${theme.bg3}`,
+                backgroundColor: theme.bg1,
+                color: theme.text1
               }}
               wrapperStyle={{ top: -70, left: -10 }}
             />
@@ -156,26 +165,26 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               name={'Total Liquidity' + (currencyUnit === 'USD' ? ' (USD)' : ' (ETH)')}
               dataKey={currencyUnit === 'USD' ? 'usdLiquidity' : 'ethLiquidity'}
               yAxisId={0}
-              fill="var(--c-token)"
-              opacity={'0.4'}
-              stroke="var(--c-token)"
+              fill={theme.primary1}
+              opacity={0.28}
+              stroke={theme.primary1}
             />
             <Area
               type="monotone"
               name={'Eth Balance'}
               dataKey={'ethBalance'}
-              fill="var(--c-token)"
-              opacity={'0'}
-              stroke="var(--c-token)"
+              fill={theme.primary1}
+              opacity={0}
+              stroke={theme.primary1}
             />
             <Area
               type="monotone"
               name={'Token Balance'}
               dataKey={'tokenBalance'}
-              fill="var(--c-token)"
+              fill={theme.primary1}
               yAxisId={1}
-              opacity={'0'}
-              stroke="var(--c-token)"
+              opacity={0}
+              stroke={theme.primary1}
             />
           </AreaChart>
         </ResponsiveContainer>
@@ -187,7 +196,7 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
       <ChartWrapper>
         <ResponsiveContainer aspect={isMobile ? 60 / 22 : 60 / 12}>
           <BarChart margin={{ top: 0, right: 0, bottom: 6, left: 10 }} barCategoryGap={1} data={chartData}>
-            <CartesianGrid stroke="#f5f5f5" />
+            <CartesianGrid stroke={theme.bg3} />
             <XAxis
               tickLine={false}
               axisLine={false}
@@ -196,6 +205,7 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               tickMargin={14}
               tickFormatter={tick => toNiceDate(tick)}
               dataKey="dayString"
+              tick={{ fill: theme.text3 }}
             />
             <YAxis
               hide={isMobile}
@@ -207,6 +217,7 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               interval="preserveEnd"
               minTickGap={80}
               yAxisId={0}
+              tick={{ fill: theme.text3 }}
             />
             <Tooltip
               cursor={true}
@@ -216,7 +227,9 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               contentStyle={{
                 padding: '10px 14px',
                 borderRadius: 10,
-                borderColor: 'var(--c-zircon)'
+                border: `1px solid ${theme.bg3}`,
+                backgroundColor: theme.bg1,
+                color: theme.text1
               }}
               wrapperStyle={{ top: -70, left: -10 }}
             />
@@ -224,10 +237,10 @@ const Chart = ({ data, chartOption, currencyUnit, symbol }) => {
               type="monotone"
               name={'Volume' + (currencyUnit === 'USD' ? ' (USD)' : ' (ETH)')}
               dataKey={currencyUnit === 'USD' ? 'usdVolume' : 'ethVolume'}
-              fill="var(--c-token)"
-              opacity={'0.4'}
+              fill={theme.primary1}
+              opacity={0.28}
               yAxisId={0}
-              stroke="var(--c-token)"
+              stroke={theme.primary1}
             />
           </BarChart>
         </ResponsiveContainer>

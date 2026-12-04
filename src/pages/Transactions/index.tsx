@@ -685,8 +685,8 @@ export default function TransactionsPage() {
             ? 'Showing last tracked transactions by GraphQL API. To view more details & depth data visit'
             : 'GraphQL feed temporarily unavailable. Displaying your latest wallet swaps instead.'}
         </span>
-        <BottomLink href="https://info.cheeseswap.app" target="_blank" rel="noopener noreferrer">
-          Analytics V2 ↗
+        <BottomLink href="/#/analytics/home">
+          Analytics ↗
         </BottomLink>
       </BottomNote>
     </PageWrapper>

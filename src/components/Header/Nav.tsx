@@ -23,10 +23,10 @@ const FARMS_LINKS: LinkItem[] = [
 ]
 
 const ANALYTICS_LINKS: LinkItem[] = [
-  { label: 'Overview', href: 'https://info.cheeseswap.app/#/home' },
-  { label: 'Tokens', href: 'https://info.cheeseswap.app/#/tokens' },
-  { label: 'Pairs', href: 'https://info.cheeseswap.app/#/pairs' },
-  { label: 'Accounts', href: 'https://info.cheeseswap.app/#/accounts' }
+  { label: 'Overview', to: '/analytics/home' },
+  { label: 'Tokens', to: '/analytics/tokens' },
+  { label: 'Pairs', to: '/analytics/pairs' },
+  { label: 'Accounts', to: '/analytics/accounts' }
 ]
 
 const MORE_LINKS: LinkItem[] = [

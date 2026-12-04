@@ -1,9 +1,9 @@
 import React from 'react'
 import { BigNumber } from 'bignumber.js'
 import dayjs from 'dayjs'
-import { ethers } from 'ethers'
+import { getAddress } from 'ethers'
 import utc from 'dayjs/plugin/utc'
-import { client, blockClient } from '../apollo/client'
+import { client, blockClient, isBlocksSubgraphConfigured } from '../apollo/client'
 import { queryWithCache } from './queryCache'
 import { GET_BLOCK, GET_BLOCKS, SHARE_VALUE } from '../apollo/queries'
 import { Text } from 'rebass'
@@ -70,13 +70,13 @@ export function getTimeframe(timeWindow) {
 export function getPoolLink(token0Address, token1Address = null, remove = false) {
   if (!token1Address) {
     return (
-      `https://cheeseswap.app/#/` +
+      `/#/` +
       (remove ? `remove` : `add`) +
       `/${token0Address === '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c' ? 'ETH' : token0Address}/${'ETH'}`
     )
   } else {
     return (
-      `https://cheeseswap.app/#/` +
+      `/#/` +
       (remove ? `remove` : `add`) +
       `/${token0Address === '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c' ? 'ETH' : token0Address}/${
         token1Address === '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c' ? 'ETH' : token1Address
@@ -87,9 +87,9 @@ export function getPoolLink(token0Address, token1Address = null, remove = false)
 
 export function getSwapLink(token0Address, token1Address = null) {
   if (!token1Address) {
-    return `https://cheeseswap.app/#/swap?inputCurrency=${token0Address}`
+    return `/#/swap?inputCurrency=${token0Address}`
   } else {
-    return `https://cheeseswap.app/#/swap?inputCurrency=${
+    return `/#/swap?inputCurrency=${
       token0Address === '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c' ? 'ETH' : token0Address
     }&outputCurrency=${token1Address === '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c' ? 'ETH' : token1Address}`
   }
@@ -208,6 +208,10 @@ export async function splitQuery(query, localClient, vars, list, skipCount = 100
  * @param {Int} timestamp in seconds
  */
 export async function getBlockFromTimestamp(timestamp) {
+  if (!isBlocksSubgraphConfigured) {
+    return undefined
+  }
+
   try {
       let result = await queryWithCache(blockClient, {
         query: GET_BLOCK,
@@ -237,6 +241,10 @@ export async function getBlockFromTimestamp(timestamp) {
 export async function getBlocksFromTimestamps(timestamps, skipCount = 500) {
   if (timestamps?.length === 0) {
     return []
+  }
+
+  if (!isBlocksSubgraphConfigured) {
+    return timestamps.map(timestamp => ({ timestamp, number: undefined }))
   }
 
   try {
@@ -369,7 +377,7 @@ export const toNiceDateYear = date => dayjs.unix(date).format('MMMM DD, YYYY')
 
 export const isAddress = value => {
   try {
-    return ethers.utils.getAddress(value.toLowerCase())
+    return getAddress(value.toLowerCase())
   } catch {
     return false
   }
@@ -485,40 +493,26 @@ export function rawPercent(percentRaw) {
 }
 
 export function formattedPercent(percent, useBrackets = false) {
-  percent = parseFloat(percent)
-  if (!percent || percent === 0) {
+  const value = Number(percent)
+  if (!Number.isFinite(value)) {
+    return '—'
+  }
+  if (value === 0) {
     return <Text fontWeight={600}>0%</Text>
   }
 
-  if (percent < 0.0001 && percent > 0) {
-    return (
-      <Text fontWeight={600} color="green">
-        {'< 0.0001%'}
-      </Text>
-    )
-  }
+  const absoluteValue = Math.abs(value)
+  const roundedValue = absoluteValue < 1 ? absoluteValue.toFixed(2) : absoluteValue.toFixed(0)
+  const formattedValue = absoluteValue < 0.01 ? '< 0.01' : roundedValue
+  const sign = value > 0 ? '+' : '-'
+  const displayValue = `${sign}${formattedValue}%`
+  const display = useBrackets ? `(${displayValue})` : displayValue
 
-  if (percent < 0 && percent > -0.0001) {
-    return (
-      <Text fontWeight={600} color="red">
-        {'< 0.0001%'}
-      </Text>
-    )
-  }
-
-  let fixedPercent = percent.toFixed(0)
-  if (fixedPercent === '0.00') {
-    return '0%'
-  }
-  if (fixedPercent > 0) {
-    if (fixedPercent > 25) {
-      return <Text fontWeight={600} color="green">{`+${percent?.toFixed(0).toLocaleString()}%`}</Text>
-    } else {
-      return <Text fontWeight={600} color="green">{`+${fixedPercent}%`}</Text>
-    }
-  } else {
-    return <Text fontWeight={600} color="red">{`${fixedPercent}%`}</Text>
-  }
+  return (
+    <Text fontWeight={600} color={value > 0 ? 'green' : 'red'}>
+      {display}
+    </Text>
+  )
 }
 
 /**

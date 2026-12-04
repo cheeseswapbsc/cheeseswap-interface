@@ -10,8 +10,8 @@ import { StyledIcon } from '..'
 const Wrapper = styled.div`
   z-index: 20;
   position: relative;
-  background-color: ${({ theme }) => theme.panelColor};
-  border: 2px solid ${({ open, color }) => (open ? color : 'rgba(0, 0, 0, 0.15);')}
+  background-color: ${({ theme }) => theme.bg1};
+  border: 1px solid ${({ open, color, theme }) => (open && color ? color : theme.bg3)};
   width: 100px;
   padding: 4px 10px;
   padding-right: 6px;
@@ -31,13 +31,13 @@ const Dropdown = styled.div`
   padding-top: 40px;
   width: calc(100% - 40px);
   background-color: ${({ theme }) => theme.bg1};
-  border: 2px solid rgba(0, 0, 0, 0.15);
+  border: 1px solid ${({ theme }) => theme.bg3};
   padding: 10px 10px;
   border-radius: 8px;
   width: calc(100% - 20px);
   font-weight: 600;
   font-size: 1rem;
-  color: black;
+  color: ${({ theme }) => theme.text1};
   :hover {
     cursor: pointer;
   }

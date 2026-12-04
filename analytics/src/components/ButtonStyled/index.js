@@ -29,22 +29,22 @@ const BaseCustom = styled(RebassButton)`
 `
 
 const Dull = styled(Base)`
-  background-color: rgba(255, 255, 255, 0.15);
-  border: 2px solid rgba(255, 255, 255, 0.15);
-  color: black;
+  background-color: ${({ theme }) => theme.bg2};
+  border: 1px solid ${({ theme }) => theme.bg3};
+  color: ${({ theme }) => theme.text1};
   height: 100%;
   font-weight: 600;
   &:hover,
   :focus {
-    background-color: rgba(255, 255, 255, 0.25);
-    border-color: rgba(255, 255, 255, 0.25);
+    background-color: ${({ theme }) => theme.bg3};
+    border-color: ${({ theme }) => theme.primary1};
   }
   &:focus {
-    box-shadow: 0 0 0 1pt rgba(255, 255, 255, 0.25);
+    box-shadow: 0 0 0 1pt ${({ theme }) => theme.primary6};
   }
   &:active {
-    background-color: rgba(255, 255, 255, 0.25);
-    border-color: rgba(255, 255, 255, 0.25);
+    background-color: ${({ theme }) => theme.bg3};
+    border-color: ${({ theme }) => theme.primary1};
   }
 `
 
@@ -98,7 +98,7 @@ export function ButtonDropdown({ disabled = false, children, open, ...rest }) {
 
 export const ButtonDark = styled(Base)`
   background-color: ${({ color, theme }) => (color ? color : theme.primary1)};
-  color: white;
+  color: ${({ theme }) => theme.buttonText};
   width: fit-content;
   border-radius: 12px;
   white-space: nowrap;
@@ -110,7 +110,7 @@ export const ButtonDark = styled(Base)`
 
 export const ButtonFaded = styled(Base)`
   background-color: ${({ theme }) => theme.bg2};
-  color: (255, 255, 255, 0.5);
+  color: ${({ theme }) => theme.text2};
   white-space: nowrap;
 
   :hover {
@@ -144,7 +144,8 @@ export const OptionButton = styled.div`
   padding: 6px;
   border-radius: 6px;
   border: 2px solid ${({ theme }) => theme.bg4};
-  background-color: ${({ active, theme }) => active && theme.bg3};
+  background-color: ${({ active, theme }) => active && theme.primary6};
+  border-color: ${({ active, theme }) => active && theme.primary1};
   color: ${({ theme }) => theme.text1};
 
   :hover {

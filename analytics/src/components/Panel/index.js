@@ -19,22 +19,22 @@ const panelPseudo = css`
 
 const Panel = styled(RebassBox)`
   position: relative;
-  background-color: ${({ theme }) => theme.advancedBG};
+  background-color: ${({ theme }) => theme.bg1};
   padding: 1.25rem;
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  border-radius: 8px;
-  border: 2px solid ${({ theme }) => theme.bg3};
-  box-shadow: /* 0px 6px 10px rgba(0, 0, 0, 0.05); */  box-shadow: 2px 0px 1px rgba(0, 0, 0, 0.01), 0px 4px 8px rgba(0, 0, 0, 0.01), 0px 16px 24px rgba(0, 0, 0, 0.01), 0px 24px 32px rgba(0, 0, 0, 0.01);
+  border-radius: 20px;
+  border: 1px solid ${({ theme }) => theme.bg3};
+  box-shadow: none;
   :hover {
       cursor: ${({ hover }) => hover && 'pointer'};
-      border: ${({ hover, theme }) => hover && '1px solid' + theme.bg5};
+      border-color: ${({ hover, theme }) => hover && theme.primary1};
     }
 
-  ${props => props.background && `background-color: ${props.theme.advancedBG};`}
+  ${props => props.background && `background-color: ${props.theme.bg1};`}
 
   ${props => (props.area ? `grid-area: ${props.area};` : null)}
 

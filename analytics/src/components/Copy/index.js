@@ -5,7 +5,7 @@ import { CheckCircle, Copy } from 'react-feather'
 import { StyledIcon } from '..'
 
 const CopyIcon = styled.div`
-  color: #aeaeae;
+  color: ${({ theme }) => theme.text3};
   flex-shrink: 0;
   margin-right: 1rem;
   margin-left: 0.5rem;
@@ -22,7 +22,7 @@ const TransactionStatusText = styled.span`
   margin-left: 0.25rem;
   ${({ theme }) => theme.flexRowNoWrap};
   align-items: center;
-  color: black;
+  color: ${({ theme }) => theme.text1};
 `
 
 export default function CopyHelper({ toCopy }) {

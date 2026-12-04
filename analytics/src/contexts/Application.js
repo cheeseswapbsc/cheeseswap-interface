@@ -275,7 +275,9 @@ export function useWeb3() {
 
   useEffect(() => {
     if (!web3) {
-      const web3 = new Web3(new Web3.providers.HttpProvider(process.env.REACT_APP_NETWORK_URL))
+      const web3 = new Web3(
+        new Web3.providers.HttpProvider(import.meta.env.REACT_APP_NETWORK_URL || 'https://bsc-dataseed.binance.org')
+      )
       updateWeb3(web3)
     }
   })

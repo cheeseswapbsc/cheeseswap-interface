@@ -4,9 +4,11 @@ import Vibrant from 'node-vibrant'
 import { hex } from 'wcag-contrast'
 import { isAddress } from '../utils'
 import copy from 'copy-to-clipboard'
+import { useTheme } from 'styled-components'
 
 export function useColor(tokenAddress, token) {
-  const [color, setColor] = useState('#2172E5')
+  const theme = useTheme()
+  const [color, setColor] = useState(theme.colors.primary1)
   if (tokenAddress) {
     const addr = isAddress(tokenAddress)
     const path = addr

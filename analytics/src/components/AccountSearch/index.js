@@ -79,7 +79,7 @@ function AccountSearch({ history, small }) {
 
   function handleAccountSearch() {
     if (isAddress(accountValue)) {
-      history.push('/account/' + accountValue)
+      history.push('/analytics/account/' + accountValue)
       if (!savedAccounts.includes(accountValue)) {
         addAccount(accountValue)
       }
@@ -118,7 +118,7 @@ function AccountSearch({ history, small }) {
                     <Flex
                       area="account"
                       justifyContent="space-between"
-                      onClick={() => history.push('/account/' + account)}
+                      onClick={() => history.push('/analytics/account/' + account)}
                     >
                       <AccountLink>{account?.slice(0, 42)}</AccountLink>
                       <Hover onClick={() => removeAccount(account)}>
@@ -143,7 +143,7 @@ function AccountSearch({ history, small }) {
               savedAccounts.map(account => {
                 return (
                   <RowBetween key={account}>
-                    <ButtonFaded onClick={() => history.push('/account/' + account)}>
+                    <ButtonFaded onClick={() => history.push('/analytics/account/' + account)}>
                       {small ? (
                         <TYPE.header>{account?.slice(0, 6) + '...' + account?.slice(38, 42)}</TYPE.header>
                       ) : (
