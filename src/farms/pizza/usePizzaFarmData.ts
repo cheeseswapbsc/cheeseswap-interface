@@ -15,6 +15,7 @@ import {
   PIZZA_FARM_MASTER_CHEF,
   PIZZA_FARM_PAIRS,
   PIZZA_FARM_QUOTE_ADDRESSES,
+  PIZZA_FARM_TOKEN_ADDRESSES,
   PizzaFarmQuoteSymbol,
   PizzaFarmTokenSymbol
 } from './config'
@@ -60,6 +61,12 @@ export function usePizzaFarmData() {
   )
   const walletBalances = useMultipleContractSingleData(
     isBsc && account ? PAIR_ADDRESSES : [],
+    ERC20_INTERFACE,
+    'balanceOf',
+    [account ?? PIZZA_FARM_MASTER_CHEF]
+  )
+  const pizzaWalletBalances = useMultipleContractSingleData(
+    isBsc && account ? [PIZZA_FARM_TOKEN_ADDRESSES.PIZZA] : [],
     ERC20_INTERFACE,
     'balanceOf',
     [account ?? PIZZA_FARM_MASTER_CHEF]
@@ -209,10 +216,20 @@ export function usePizzaFarmData() {
   ])
 
   const farmTvlUsd = farms?.reduce((total, farm) => total + farm.tvlUsd, 0)
+  const pizzaToCollect =
+    isBsc &&
+    account &&
+    pendingPizza.every((entry) => !entry.loading && entry.result?.[0] !== undefined)
+      ? pendingPizza.reduce((total, entry) => total + BigInt(entry.result?.[0]?.toString() ?? '0'), 0n)
+      : undefined
+  const pizzaWalletBalance =
+    isBsc && account && !pizzaWalletBalances[0]?.loading ? pizzaWalletBalances[0]?.result?.[0] : undefined
 
   return {
     pizzaUsdPrice,
     farmTvlUsd,
+    pizzaToCollect,
+    pizzaWalletBalance: pizzaWalletBalance === undefined ? undefined : BigInt(pizzaWalletBalance.toString()),
     farms,
     isBsc,
     farmDataLoading

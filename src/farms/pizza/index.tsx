@@ -1,5 +1,6 @@
 import React from 'react'
 import styled from 'styled-components'
+import { formatUnits } from 'ethers'
 import CurrencyLogo from '../../components/CurrencyLogo'
 import { PIZZA } from '../../constants'
 import FarmCard from './FarmCard'
@@ -15,7 +16,7 @@ const Page = styled.main`
 const FarmOverview = styled.section`
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(170px, 0.38fr));
+  grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 0.38fr));
   align-items: center;
   gap: 18px;
   overflow: hidden;
@@ -28,7 +29,7 @@ const FarmOverview = styled.section`
   box-shadow: 0 16px 44px ${({ theme }) => theme.colors.shadow1};
 
   ${({ theme }) => theme.mediaWidth.upToMedium`
-    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(130px, 0.42fr));
+    grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 0.42fr));
     gap: 12px;
   `}
 
@@ -220,8 +221,21 @@ const formatTvl = (tvl?: number) => {
   }).format(tvl)
 }
 
+const formatPizzaAmount = (amount?: bigint) => {
+  if (amount === undefined) return '—'
+  return Number(formatUnits(amount, 18)).toLocaleString('en-US', { maximumFractionDigits: 4 })
+}
+
 export default function PizzaFarm() {
-  const { pizzaUsdPrice, farmTvlUsd, farms, isBsc, farmDataLoading } = usePizzaFarmData()
+  const {
+    pizzaUsdPrice,
+    farmTvlUsd,
+    pizzaToCollect,
+    pizzaWalletBalance,
+    farms,
+    isBsc,
+    farmDataLoading
+  } = usePizzaFarmData()
 
   return (
     <Page>
@@ -243,6 +257,14 @@ export default function PizzaFarm() {
         <Metric>
           <span>Farm TVL</span>
           <strong>{formatTvl(farmTvlUsd)}</strong>
+        </Metric>
+        <Metric>
+          <span>PIZZA to collect</span>
+          <strong>{formatPizzaAmount(pizzaToCollect)}</strong>
+        </Metric>
+        <Metric>
+          <span>PIZZA on wallet</span>
+          <strong>{formatPizzaAmount(pizzaWalletBalance)}</strong>
         </Metric>
       </FarmOverview>
       <OverviewNote>
