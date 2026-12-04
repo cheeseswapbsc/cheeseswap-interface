@@ -1,10 +1,11 @@
-import React, { useEffect, useCallback } from 'react'
+import React, { useEffect, useCallback, useMemo } from 'react'
 import { Route, useRouteMatch } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
+import styled from 'styled-components'
 import BigNumber from 'bignumber.js'
 import { useWallet } from '@binance-chain/bsc-use-wallet'
 import { provider } from 'web3-core'
-import { Image, Heading } from '@pizzafinance/ui-sdk'
+import { Image } from '@pizzafinance/ui-sdk'
 import { BLOCKS_PER_YEAR, PIZZA_PER_BLOCK, PIZZA_POOL_PID } from 'config'
 import FlexLayout from 'components/layout/Flex'
 import Page from 'components/layout/Page'
@@ -16,6 +17,20 @@ import useI18n from 'hooks/useI18n'
 import FarmCard, { FarmWithStakedValue } from './components/FarmCard/FarmCard'
 import FarmTabButtons from './components/FarmTabButtons'
 import Divider from './components/Divider'
+import FarmHeader from './components/FarmHeader'
+
+const FarmNotice = styled.div`
+  width: 100%;
+  margin: 0 auto 28px;
+  padding: 14px 18px;
+  border: 1px solid ${({ theme }) => theme.colors.borderColor};
+  border-left: 3px solid ${({ theme }) => theme.colors.primary};
+  border-radius: 12px;
+  background: ${({ theme }) => theme.colors.card.background};
+  color: ${({ theme }) => theme.colors.textSubtle};
+  font-size: 0.875rem;
+  line-height: 1.55;
+`
 
 const Farms: React.FC = () => {
   const { path } = useRouteMatch()
@@ -35,6 +50,47 @@ const Farms: React.FC = () => {
 
   const activeFarms = farmsLP.filter((farm) => farm.pid !== 0 && farm.multiplier !== '0X')
   const inactiveFarms = farmsLP.filter((farm) => farm.pid !== 0 && farm.multiplier === '0X')
+  const totalValueLockedUsd = useMemo(() => {
+    const chsPriceInBnb = farmsLP.find(
+      (farm) => farm.tokenSymbol === 'CHS' && farm.quoteTokenSymbol === QuoteToken.BNB,
+    )?.tokenPriceVsQuote
+    const chsPriceUsd = chsPriceInBnb ? new BigNumber(chsPriceInBnb).times(bnbPrice) : undefined
+    const quoteTokenPriceUsd = (quoteToken: QuoteToken) => {
+      switch (quoteToken) {
+        case QuoteToken.BNB:
+          return bnbPrice
+        case QuoteToken.PIZZA:
+          return pizzaPrice
+        case QuoteToken.CHS:
+          return chsPriceUsd
+        case QuoteToken.BUSD:
+        case QuoteToken.USDT:
+        case QuoteToken.USDC:
+        case QuoteToken.DAI:
+          return new BigNumber(1)
+        default:
+          return undefined
+      }
+    }
+
+    const farmValues = activeFarms.map((farm) => {
+      const quotePrice = quoteTokenPriceUsd(farm.quoteTokenSymbol)
+      if (
+        !farm.lpTotalInQuoteToken ||
+        !quotePrice ||
+        !quotePrice.isFinite() ||
+        quotePrice.isZero()
+      ) {
+        return undefined
+      }
+      return new BigNumber(farm.lpTotalInQuoteToken).times(quotePrice)
+    })
+
+    if (farmValues.length === 0 || farmValues.some((value) => value === undefined)) return undefined
+    return farmValues
+      .filter((value): value is BigNumber => value !== undefined)
+      .reduce((total, value) => total.plus(value), new BigNumber(0))
+  }, [activeFarms, bnbPrice, farmsLP, pizzaPrice])
 
   // /!\ This function will be removed soon
   // This function compute the APY for each farm and will be replaced when we have a reliable API
@@ -87,12 +143,13 @@ const Farms: React.FC = () => {
 
   return (
     <Page>
-      <Heading as="h1" size="lg" color="secondary" mb="50px" style={{ textAlign: 'center' }}>
-        {TranslateString(999, 'Stake Cheese-LP tokens to earn PIZZA')}
-      </Heading>
-      <Heading as="h3" size="lg" color="secondary" mb="50px" style={{ textAlign: 'center' }}>
-        {TranslateString(999, 'CAUTION!: FARMS CALCULATED "APY" DATA IS REAL TIME AND AUTOMATICALLY COLLECTED FROM BLOCKCHAIN. DATA MAY NOT BE ACCURATE.')}
-      </Heading>
+      <FarmHeader pizzaPriceUsd={pizzaPrice} totalValueLockedUsd={totalValueLockedUsd} />
+      <FarmNotice role="note">
+        {TranslateString(
+          999,
+          'Farm prices and TVL are live estimates from on-chain data. APY is variable and may not be accurate.'
+        )}
+      </FarmNotice>
       <FarmTabButtons />
       <div>
         <Divider />

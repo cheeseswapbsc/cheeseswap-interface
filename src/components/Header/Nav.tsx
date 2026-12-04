@@ -16,7 +16,7 @@ const PRIMARY_LINKS: LinkItem[] = [
 ]
 
 const FARMS_LINKS: LinkItem[] = [
-  { label: 'Pizza Farm', href: 'https://pizza.cheeseswap.app', icon: '🔥' },
+  { label: 'Pizza Farm', to: '/farms/pizza', icon: '🔥' },
   { label: 'Kiwi Farm', href: 'https://kiwi.cheeseswap.app' },
   { label: 'Mango Farm', href: 'https://mango.cheeseswap.app' },
   { label: 'HOTS Farm', href: 'https://hots.cheeseswap.app' },

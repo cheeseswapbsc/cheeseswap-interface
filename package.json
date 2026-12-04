@@ -1,7 +1,7 @@
 {
   "name": "@cheeseswapv2/interface-v2",
   "description": "CheeseSwap Interface V2",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "license": "GPL-3.0-or-later",
   "private": true,
   "type": "module",

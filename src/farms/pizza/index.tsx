@@ -1,0 +1,273 @@
+import React from 'react'
+import styled from 'styled-components'
+import CurrencyLogo from '../../components/CurrencyLogo'
+import { PIZZA } from '../../constants'
+import FarmCard from './FarmCard'
+import { usePizzaFarmData } from './usePizzaFarmData'
+
+const Page = styled.main`
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  color: ${({ theme }) => theme.colors.text1};
+`
+
+const FarmOverview = styled.section`
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(170px, 0.38fr));
+  align-items: center;
+  gap: 18px;
+  overflow: hidden;
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid ${({ theme }) => theme.colors.bg3};
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 10% 0%, ${({ theme }) => theme.colors.primary6}, transparent 48%),
+    ${({ theme }) => theme.colors.bg1};
+  box-shadow: 0 16px 44px ${({ theme }) => theme.colors.shadow1};
+
+  ${({ theme }) => theme.mediaWidth.upToMedium`
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(130px, 0.42fr));
+    gap: 12px;
+  `}
+
+  ${({ theme }) => theme.mediaWidth.upToSmall`
+    grid-template-columns: 1fr 1fr;
+    padding: 22px 18px;
+  `}
+`
+
+const FarmIdentity = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+
+  ${({ theme }) => theme.mediaWidth.upToSmall`
+    grid-column: 1 / -1;
+    padding-bottom: 4px;
+  `}
+`
+
+const FarmMark = styled.div`
+  display: grid;
+  place-items: center;
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+  border: 1px solid ${({ theme }) => theme.colors.bg3};
+  border-radius: 20px;
+  background: ${({ theme }) => theme.colors.bg2};
+  box-shadow: inset 0 1px 0 ${({ theme }) => theme.colors.bg1};
+
+  ${({ theme }) => theme.mediaWidth.upToSmall`
+    flex-basis: 60px;
+    width: 60px;
+    height: 60px;
+    border-radius: 17px;
+  `}
+`
+
+const FarmCopy = styled.div`
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.55rem, 3.4vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: ${({ theme }) => theme.colors.text2};
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+`
+
+const FarmTag = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 9px;
+  color: ${({ theme }) => theme.colors.primaryText1};
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+
+  &::before {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: ${({ theme }) => theme.colors.primary1};
+    content: '';
+    box-shadow: 0 0 0 4px ${({ theme }) => theme.colors.primary6};
+  }
+`
+
+const Metric = styled.div`
+  min-width: 0;
+  padding: 17px 18px;
+  border: 1px solid ${({ theme }) => theme.colors.bg3};
+  border-radius: 16px;
+  background: ${({ theme }) => theme.colors.bg1};
+
+  span {
+    display: block;
+    margin-bottom: 8px;
+    color: ${({ theme }) => theme.colors.text3};
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  strong {
+    display: block;
+    overflow: hidden;
+    color: ${({ theme }) => theme.colors.text1};
+    font-size: clamp(1rem, 2vw, 1.28rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  ${({ theme }) => theme.mediaWidth.upToSmall`
+    padding: 14px;
+  `}
+`
+
+const OverviewNote = styled.p`
+  margin: 16px 4px 0;
+  color: ${({ theme }) => theme.colors.text3};
+  font-size: 0.78rem;
+  line-height: 1.5;
+`
+
+const FarmSection = styled.section`
+  margin-top: 40px;
+`
+
+const SectionHeading = styled.div`
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 2px 18px;
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.3rem, 3vw, 1.65rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+
+  p {
+    margin: 5px 0 0;
+    color: ${({ theme }) => theme.colors.text3};
+    font-size: 0.82rem;
+  }
+
+  span {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: ${({ theme }) => theme.colors.bg2};
+    color: ${({ theme }) => theme.colors.text2};
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+`
+
+const FarmGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: stretch;
+  gap: 16px;
+`
+
+const FarmMessage = styled.div`
+  padding: 30px 22px;
+  border: 1px solid ${({ theme }) => theme.colors.bg3};
+  border-radius: 18px;
+  background: ${({ theme }) => theme.colors.bg1};
+  color: ${({ theme }) => theme.colors.text2};
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: center;
+`
+
+const formatPrice = (price?: number) => {
+  if (!price || !Number.isFinite(price)) return '—'
+  return `$${new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: price < 0.01 ? 8 : 5
+  }).format(price)}`
+}
+
+const formatTvl = (tvl?: number) => {
+  if (tvl === undefined || !Number.isFinite(tvl)) return '—'
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    notation: 'compact',
+    maximumFractionDigits: 2
+  }).format(tvl)
+}
+
+export default function PizzaFarm() {
+  const { pizzaUsdPrice, farmTvlUsd, farms, isBsc, farmDataLoading } = usePizzaFarmData()
+
+  return (
+    <Page>
+      <FarmOverview aria-label="Pizza Farm overview">
+        <FarmIdentity>
+          <FarmMark>
+            <CurrencyLogo currency={PIZZA} size="48px" />
+          </FarmMark>
+          <FarmCopy>
+            <FarmTag>CheeseSwap Farms</FarmTag>
+            <h1>Pizza Farm</h1>
+            <p>Stake liquidity tokens and earn PIZZA rewards.</p>
+          </FarmCopy>
+        </FarmIdentity>
+        <Metric>
+          <span>PIZZA price</span>
+          <strong>{formatPrice(pizzaUsdPrice)}</strong>
+        </Metric>
+        <Metric>
+          <span>Farm TVL</span>
+          <strong>{formatTvl(farmTvlUsd)}</strong>
+        </Metric>
+      </FarmOverview>
+      <OverviewNote>
+        Live metrics are estimates from BNB Chain. APR is annualized from current farm emissions and allocation.
+      </OverviewNote>
+      <FarmSection aria-label="Active Pizza farms">
+        <SectionHeading>
+          <div>
+            <h2>Active farms</h2>
+            <p>Stake LP tokens to earn PIZZA. Connect your CheeseSwap wallet to manage a position.</p>
+          </div>
+          {farms && <span>{farms.length} {farms.length === 1 ? 'farm' : 'farms'}</span>}
+        </SectionHeading>
+        {!isBsc ? (
+          <FarmMessage>Connect your wallet and switch to BNB Chain to view and manage Pizza Farm positions.</FarmMessage>
+        ) : farmDataLoading || farms === undefined ? (
+          <FarmMessage>{farmDataLoading ? 'Loading live farm data…' : 'Farm data is currently unavailable.'}</FarmMessage>
+        ) : farms.length === 0 ? (
+          <FarmMessage>There are no active Pizza farms at the moment.</FarmMessage>
+        ) : (
+          <FarmGrid>
+            {farms.map((farm) => <FarmCard key={farm.pid} farm={farm} />)}
+          </FarmGrid>
+        )}
+      </FarmSection>
+    </Page>
+  )
+}

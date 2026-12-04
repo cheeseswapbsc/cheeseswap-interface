@@ -1,6 +1,7 @@
 import React, { useRef } from 'react'
 import { Code, PieChart, MessageCircle, Award, ArrowDown } from 'react-feather'
 import styled from 'styled-components'
+import { Link as RouterLink } from 'react-router-dom'
 import MenuIcon from '../../assets/images/menu.svg?react'
 import { useOnClickOutside } from '../../hooks/useOnClickOutside'
 import useToggle from '../../hooks/useToggle'
@@ -80,6 +81,23 @@ const MenuItem = styled(ExternalLink)`
   }
 `
 
+const MenuRouterLink = styled(RouterLink)`
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem;
+  color: ${({ theme }) => theme.colors.text1};
+  text-decoration: none;
+
+  &:hover {
+    color: ${({ theme }) => theme.colors.text2};
+  }
+
+  > svg {
+    margin-right: 8px;
+  }
+`
+
 const CODE_LINK = 'https://github.com/cheeseswapbsc/'
 
 export default function Menu() {
@@ -100,14 +118,10 @@ export default function Menu() {
           <ArrowDown size={14} />
             FARMS
           </MenuItem>
-          <MenuItem
-          id="link"
-          href="https://pizza.cheeseswap.app/"
-          target="_blank"
-          rel="noopener noreferrer">
-          <Award size={14} />
+          <MenuRouterLink to="/farms/pizza">
+            <Award size={14} />
             Pizza
-           </MenuItem>
+          </MenuRouterLink>
           <MenuItem
           id="link"
           href="https://mango.cheeseswap.app/"
