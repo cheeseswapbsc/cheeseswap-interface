@@ -7,6 +7,7 @@ import {
   TOKEN_CHART,
   TOKENS_CURRENT,
   TOKENS_DYNAMIC,
+  TOKEN_RECENT_DAY_DATA,
   PRICES_BY_BLOCK
 } from '../apollo/queries'
 
@@ -214,117 +215,131 @@ const getTopTokens = async (ethPrice, ethPriceOld) => {
       }
     }
   }
-  const utcCurrentTime = dayjs()
+  const utcCurrentTime = dayjs.utc()
   const utcOneDayBack = utcCurrentTime.subtract(1, 'day').unix()
   const utcTwoDaysBack = utcCurrentTime.subtract(2, 'day').unix()
-  let oneDayBlock = await getBlockFromTimestamp(utcOneDayBack)
-  let twoDayBlock = await getBlockFromTimestamp(utcTwoDaysBack)
 
-    try {
+  try {
     const currentResult = await execQueryWithRetry({
       query: TOKENS_CURRENT,
       fetchPolicy: 'cache-first'
     })
 
-    const oneDayResult = await execQueryWithRetry({
-      query: TOKENS_DYNAMIC(oneDayBlock),
-      fetchPolicy: 'cache-first'
-    })
-
-    const twoDayResult = await execQueryWithRetry({
-      query: TOKENS_DYNAMIC(twoDayBlock),
-      fetchPolicy: 'cache-first'
-    })
-
     const currentTokens = currentResult?.data?.tokens || []
-    const oneDayTokens = oneDayResult?.data?.tokens || []
-    const twoDayTokens = twoDayResult?.data?.tokens || []
-
-    let oneDayData = oneDayTokens.reduce((obj, cur) => {
-      if (!cur) return obj
-      return { ...obj, [cur.id]: cur }
-    }, {})
-
-    let twoDayData = twoDayTokens.reduce((obj, cur) => {
-      if (!cur) return obj
-      return { ...obj, [cur.id]: cur }
-    }, {})
-
-    let bulkResults = await Promise.all(
-      currentTokens.map(async token => {
-        if (!token) return null
-          let data = token ? { ...token } : {}
-
-          // let liquidityDataThisToken = liquidityData?.[token.id]
-          let oneDayHistory = oneDayData?.[token.id]
-          let twoDayHistory = twoDayData?.[token.id]
-
-          // catch the case where token wasnt in top list in previous days
-          if (!oneDayHistory) {
-            const oneDayResultFallback = await client.query({
-              query: TOKEN_DATA(token.id, oneDayBlock),
-              fetchPolicy: 'cache-first'
-            })
-            oneDayHistory = oneDayResultFallback?.data?.tokens?.[0]
-          }
-          if (!twoDayHistory) {
-            const twoDayResultFallback = await client.query({
-              query: TOKEN_DATA(token.id, twoDayBlock),
-              fetchPolicy: 'cache-first'
-            })
-            twoDayHistory = twoDayResultFallback?.data?.tokens?.[0]
-          }
-
-          // calculate percentage changes and daily changes
-          const [oneDayVolumeUSD, volumeChangeUSD] = get2DayPercentChange(
-            data.tradeVolumeUSD,
-            oneDayHistory?.tradeVolumeUSD ?? 0,
-            twoDayHistory?.tradeVolumeUSD ?? 0
-          )
-          const [oneDayTxns, txnChange] = get2DayPercentChange(
-            data.txCount,
-            oneDayHistory?.txCount ?? 0,
-            twoDayHistory?.txCount ?? 0
-          )
-
-          const currentLiquidityUSD = data?.totalLiquidity * ethPrice * data?.derivedETH
-          const oldLiquidityUSD = oneDayHistory?.totalLiquidity * ethPriceOld * oneDayHistory?.derivedETH
-
-          // percent changes
-          const priceChangeUSD = getPercentChange(
-            data?.derivedETH * ethPrice,
-            oneDayHistory?.derivedETH ? oneDayHistory?.derivedETH * ethPriceOld : 0
-          )
-
-          // set data
-          data.priceUSD = data?.derivedETH * ethPrice
-          data.totalLiquidityUSD = currentLiquidityUSD
-          data.oneDayVolumeUSD = parseFloat(oneDayVolumeUSD)
-          data.volumeChangeUSD = volumeChangeUSD
-          data.priceChangeUSD = priceChangeUSD
-          data.liquidityChangeUSD = getPercentChange(currentLiquidityUSD ?? 0, oldLiquidityUSD ?? 0)
-          data.oneDayTxns = oneDayTxns
-          data.txnChange = txnChange
-
-          // new tokens
-          if (!oneDayHistory && data) {
-            data.oneDayVolumeUSD = data.tradeVolumeUSD
-            data.oneDayVolumeETH = data.tradeVolume * data.derivedETH
-            data.oneDayTxns = data.txCount
-          }
-
-          if (data.id === '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c') {
-            data.name = 'Ether (Wrapped)'
-            data.symbol = 'ETH'
-          }
-          return data
+    const [oneDayBlock, twoDayBlock] = await Promise.all([
+      getBlockFromTimestamp(utcOneDayBack),
+      getBlockFromTimestamp(utcTwoDaysBack)
+    ])
+    const fetchHistoricalTokens = async block => {
+      if (!block) return []
+      try {
+        const result = await execQueryWithRetry({
+          query: TOKENS_DYNAMIC(block),
+          fetchPolicy: 'cache-first'
         })
-    )
+        return result?.data?.tokens || []
+      } catch (error) {
+        console.warn('Unable to fetch historical token data', error)
+        return []
+      }
+    }
 
-    // filter out any nulls from failed map entries
-    return bulkResults.filter(Boolean)
+    const [oneDayTokens, twoDayTokens] = await Promise.all([
+      fetchHistoricalTokens(oneDayBlock),
+      fetchHistoricalTokens(twoDayBlock)
+    ])
 
-    // calculate percentage changes and daily changes
+    const oneDayData = oneDayTokens.reduce((obj, cur) => {
+      if (!cur) return obj
+      return { ...obj, [cur.id]: cur }
+    }, {})
+
+    const twoDayData = twoDayTokens.reduce((obj, cur) => {
+      if (!cur) return obj
+      return { ...obj, [cur.id]: cur }
+    }, {})
+
+    let recentTokenDays = {}
+    let recentTokenDayDataAvailable = false
+    if (currentTokens.some(token => !oneDayData[token.id] || !twoDayData[token.id])) {
+      try {
+        const result = await execQueryWithRetry({
+          query: TOKEN_RECENT_DAY_DATA(currentTokens.map(token => token.id)),
+          fetchPolicy: 'cache-first'
+        })
+        if (!result?.data) {
+          throw new Error('Recent token day query returned no day data')
+        }
+        recentTokenDayDataAvailable = true
+        recentTokenDays = currentTokens.reduce((days, token, index) => {
+          days[token.id] = result?.data?.[`token${index}`] || []
+          return days
+        }, {})
+      } catch (error) {
+        console.warn('Unable to fetch recent token day data', error)
+      }
+    }
+
+    const currentDayStart = utcCurrentTime.startOf('day').unix()
+    const previousEthPrice = Number(ethPriceOld) || Number(ethPrice)
+    const bulkResults = currentTokens.map(token => {
+      const data = { ...token }
+      const oneDayHistory = oneDayData[token.id]
+      const twoDayHistory = twoDayData[token.id]
+      const recentDays = recentTokenDays[token.id] || []
+      const today = recentDays.find(day => Number(day.date) >= currentDayStart)
+      const previousDay = today ? recentDays.find(day => Number(day.date) < currentDayStart) : recentDays[0]
+      const currentDayVolume = today
+        ? Number(today.dailyVolumeUSD) || 0
+        : recentTokenDayDataAvailable
+          ? 0
+          : undefined
+
+      const [historicalVolume, historicalVolumeChange] = get2DayPercentChange(
+        data.tradeVolumeUSD,
+        oneDayHistory?.tradeVolumeUSD ?? 0,
+        twoDayHistory?.tradeVolumeUSD ?? 0
+      )
+      const [oneDayTxns, txnChange] = get2DayPercentChange(
+        data.txCount,
+        oneDayHistory?.txCount ?? 0,
+        twoDayHistory?.txCount ?? 0
+      )
+
+      const currentPrice = Number(data.derivedETH) * Number(ethPrice)
+      const previousPrice = oneDayHistory?.derivedETH
+        ? Number(oneDayHistory.derivedETH) * previousEthPrice
+        : Number(previousDay?.priceUSD)
+      const priceChangeUSD = Number.isFinite(previousPrice)
+        ? getPercentChange(currentPrice, previousPrice)
+        : undefined
+      const currentLiquidityUSD = Number(data.totalLiquidity) * Number(ethPrice) * Number(data.derivedETH)
+      const oldLiquidityUSD =
+        Number(oneDayHistory?.totalLiquidity) * previousEthPrice * Number(oneDayHistory?.derivedETH)
+
+      data.priceUSD = Number.isFinite(currentPrice) ? currentPrice : undefined
+      data.totalLiquidityUSD = Number.isFinite(currentLiquidityUSD) ? currentLiquidityUSD : undefined
+      data.oneDayVolumeUSD = oneDayHistory
+        ? parseFloat(historicalVolume)
+        : currentDayVolume
+      data.volumeChangeUSD = oneDayHistory && twoDayHistory
+        ? historicalVolumeChange
+        : recentTokenDayDataAvailable && previousDay
+          ? getPercentChange(currentDayVolume, Number(previousDay.dailyVolumeUSD) || 0)
+          : undefined
+      data.priceChangeUSD = priceChangeUSD
+      data.liquidityChangeUSD = getPercentChange(currentLiquidityUSD || 0, oldLiquidityUSD || 0)
+      data.oneDayTxns = oneDayTxns
+      data.txnChange = txnChange
+
+      if (data.id === '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c') {
+        data.name = 'Ether (Wrapped)'
+        data.symbol = 'ETH'
+      }
+      return data
+    })
+
+    return bulkResults
   } catch (e) {
     console.log('Error in getTopTokens:', e)
     return []
@@ -669,7 +684,7 @@ export function Updater() {
         updateTopTokens([])
       }
     }
-    ethPrice && ethPriceOld && getData()
+    ethPrice && getData()
   }, [ethPrice, ethPriceOld, updateTopTokens])
   return null
 }

@@ -72,7 +72,7 @@ export const Link = styled.a.attrs({
   }
 `
 
-export const ThemedBackground = styled.div`
+export const ThemedBackground = styled.div<{ backgroundColor: string }>`
   position: absolute;
   top: 0;
   left: 0;
@@ -96,6 +96,7 @@ export const GlobalStyle = createGlobalStyle`
     color: ${({ theme }) => theme.text1};
     font-family: inherit;
     min-height: 100%;
+    background-color: ${({ theme }) => theme.bg0};
   }
 
   .analytics-root a {

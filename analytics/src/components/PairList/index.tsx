@@ -42,8 +42,9 @@ const List = styled(Box)`
 const DashGrid = styled.div`
   display: grid;
   grid-gap: 1em;
-  grid-template-columns: 100px 1fr 1fr;
-  grid-template-areas: 'name liq vol';
+  min-width: 900px;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr;
+  grid-template-areas: 'name liq vol volWeek fees apy';
   padding: 0 1.125rem;
 
   > * {
@@ -55,26 +56,11 @@ const DashGrid = styled.div`
       width: 20px;
     }
   }
-
-  @media screen and (min-width: 740px) {
-    padding: 0 1.125rem;
-    grid-template-columns: 1.5fr 1fr 1fr};
-    grid-template-areas: ' name liq vol pool ';
-  }
-
-  @media screen and (min-width: 1080px) {
-    padding: 0 1.125rem;
-    grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr;
-    grid-template-areas: ' name liq vol volWeek fees apy';
-  }
-
-  @media screen and (min-width: 1200px) {
-    grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr;
-    grid-template-areas: ' name liq vol volWeek fees apy';
-  }
 `
 
-const ListWrapper = styled.div``
+const ListWrapper = styled.div`
+  overflow-x: auto;
+`
 
 const ClickableText = styled(Text)`
   color: ${({ theme }) => theme.text1};
@@ -119,7 +105,6 @@ const FIELD_TO_VALUE = {
 function PairList({ pairs, color, disbaleLinks, maxItems = 20 }) {
   const below600 = useMedia('(max-width: 600px)')
   const below740 = useMedia('(max-width: 740px)')
-  const below1080 = useMedia('(max-width: 1080px)')
 
   // pagination
   const [page, setPage] = useState(1)
@@ -150,7 +135,12 @@ function PairList({ pairs, color, disbaleLinks, maxItems = 20 }) {
 
     if (pairData && pairData.token0 && pairData.token1) {
       const liquidity = formattedNum(pairData.reserveUSD, true)
-      const volume = formattedNum(pairData.oneDayVolumeUSD, true)
+      const volume = Number.isFinite(Number(pairData.oneDayVolumeUSD))
+        ? formattedNum(pairData.oneDayVolumeUSD, true)
+        : '—'
+      const fees = Number.isFinite(Number(pairData.oneDayVolumeUSD))
+        ? formattedNum(pairData.oneDayVolumeUSD * 0.003, true)
+        : '—'
       const apy = formattedPercent((pairData.oneDayVolumeUSD * 0.003 * 365 * 100) / pairData.reserveUSD)
 
       return (
@@ -174,9 +164,13 @@ function PairList({ pairs, color, disbaleLinks, maxItems = 20 }) {
           </DataText>
           <DataText area="liq">{liquidity}</DataText>
           <DataText area="vol">{volume}</DataText>
-          {!below1080 && <DataText area="volWeek">{formattedNum(pairData.oneWeekVolumeUSD, true)}</DataText>}
-          {!below1080 && <DataText area="fees">{formattedNum(pairData.oneDayVolumeUSD * 0.003, true)}</DataText>}
-          {!below1080 && <DataText area="apy">{apy}</DataText>}
+          <DataText area="volWeek">
+            {Number.isFinite(Number(pairData.oneWeekVolumeUSD))
+              ? formattedNum(pairData.oneWeekVolumeUSD, true)
+              : '—'}
+          </DataText>
+          <DataText area="fees">{fees}</DataText>
+          <DataText area="apy">{apy}</DataText>
         </DashGrid>
       )
     } else {
@@ -191,8 +185,8 @@ function PairList({ pairs, color, disbaleLinks, maxItems = 20 }) {
         const pairA = pairs[addressA]
         const pairB = pairs[addressB]
         if (sortedColumn === SORT_FIELD.APY) {
-          const apy0 = parseFloat(pairA.oneDayVolumeUSD * 0.003 * 356 * 100) / parseFloat(pairA.reserveUSD)
-          const apy1 = parseFloat(pairB.oneDayVolumeUSD * 0.003 * 356 * 100) / parseFloat(pairB.reserveUSD)
+          const apy0 = parseFloat(pairA.oneDayVolumeUSD * 0.003 * 365 * 100) / parseFloat(pairA.reserveUSD)
+          const apy1 = parseFloat(pairB.oneDayVolumeUSD * 0.003 * 365 * 100) / parseFloat(pairB.reserveUSD)
           return apy0 > apy1 ? (sortDirection ? -1 : 1) * 1 : (sortDirection ? -1 : 1) * -1
         }
         return parseFloat(pairA[FIELD_TO_VALUE[sortedColumn]]) > parseFloat(pairB[FIELD_TO_VALUE[sortedColumn]])
@@ -244,46 +238,40 @@ function PairList({ pairs, color, disbaleLinks, maxItems = 20 }) {
             {sortedColumn === SORT_FIELD.VOL ? (!sortDirection ? '↑' : '↓') : ''}
           </ClickableText>
         </Flex>
-        {!below1080 && (
-          <Flex alignItems="center" justifyContent="flexEnd">
-            <ClickableText
-              area="volWeek"
-              onClick={e => {
-                setSortedColumn(SORT_FIELD.VOL_7DAYS)
-                setSortDirection(sortedColumn !== SORT_FIELD.VOL_7DAYS ? true : !sortDirection)
-              }}
-            >
-              Volume (7d) {sortedColumn === SORT_FIELD.VOL_7DAYS ? (!sortDirection ? '↑' : '↓') : ''}
-            </ClickableText>
-          </Flex>
-        )}
-        {!below1080 && (
-          <Flex alignItems="center" justifyContent="flexEnd">
-            <ClickableText
-              area="fees"
-              onClick={e => {
-                setSortedColumn(SORT_FIELD.FEES)
-                setSortDirection(sortedColumn !== SORT_FIELD.FEES ? true : !sortDirection)
-              }}
-            >
-              Fees (24hr) {sortedColumn === SORT_FIELD.FEES ? (!sortDirection ? '↑' : '↓') : ''}
-            </ClickableText>
-          </Flex>
-        )}
-        {!below1080 && (
-          <Flex alignItems="center" justifyContent="flexEnd">
-            <ClickableText
-              area="apy"
-              onClick={e => {
-                setSortedColumn(SORT_FIELD.APY)
-                setSortDirection(sortedColumn !== SORT_FIELD.APY ? true : !sortDirection)
-              }}
-            >
-              APY (%) {sortedColumn === SORT_FIELD.APY ? (!sortDirection ? '↑' : '↓') : ''}
-            </ClickableText>
-            <QuestionHelper text={'Based on 24hr volume annualized'} />
-          </Flex>
-        )}
+        <Flex alignItems="center" justifyContent="flexEnd">
+          <ClickableText
+            area="volWeek"
+            onClick={e => {
+              setSortedColumn(SORT_FIELD.VOL_7DAYS)
+              setSortDirection(sortedColumn !== SORT_FIELD.VOL_7DAYS ? true : !sortDirection)
+            }}
+          >
+            Volume (7d) {sortedColumn === SORT_FIELD.VOL_7DAYS ? (!sortDirection ? '↑' : '↓') : ''}
+          </ClickableText>
+        </Flex>
+        <Flex alignItems="center" justifyContent="flexEnd">
+          <ClickableText
+            area="fees"
+            onClick={e => {
+              setSortedColumn(SORT_FIELD.FEES)
+              setSortDirection(sortedColumn !== SORT_FIELD.FEES ? true : !sortDirection)
+            }}
+          >
+            Fees (24hr) {sortedColumn === SORT_FIELD.FEES ? (!sortDirection ? '↑' : '↓') : ''}
+          </ClickableText>
+        </Flex>
+        <Flex alignItems="center" justifyContent="flexEnd">
+          <ClickableText
+            area="apy"
+            onClick={e => {
+              setSortedColumn(SORT_FIELD.APY)
+              setSortDirection(sortedColumn !== SORT_FIELD.APY ? true : !sortDirection)
+            }}
+          >
+            APY (%) {sortedColumn === SORT_FIELD.APY ? (!sortDirection ? '↑' : '↓') : ''}
+          </ClickableText>
+          <QuestionHelper text={'Based on 24hr volume annualized'} />
+        </Flex>
       </DashGrid>
       <Divider />
       <List p={0}>{!pairList ? <LocalLoader /> : pairList}</List>

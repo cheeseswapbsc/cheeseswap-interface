@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2020",
     "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
+    "allowJs": false,
     "skipLibCheck": true,
     "strict": false,
     "forceConsistentCasingInFileNames": true,
@@ -15,8 +15,13 @@
     "jsx": "react-jsx",
     "downlevelIteration": true,
     "allowSyntheticDefaultImports": true,
-    "baseUrl": "src"
+    "baseUrl": "src",
+    "paths": {
+      "@reach/portal": ["../node_modules/@reach/portal"],
+      "styled-components": ["../node_modules/styled-components"],
+      "styled-components/*": ["../node_modules/styled-components/*"]
+    }
   },
   "exclude": ["node_modules", "cypress", "build"],
-  "include": ["src"]
+  "include": ["src", "analytics/src"]
 }

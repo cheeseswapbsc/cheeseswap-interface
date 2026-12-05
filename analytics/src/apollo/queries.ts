@@ -449,6 +449,16 @@ export const GLOBAL_CHART = gql`
   }
 `
 
+export const GLOBAL_RECENT_DAY_DATA = gql`
+  query recentUniswapDayDatas {
+    uniswapDayDatas(first: 2, orderBy: date, orderDirection: desc) {
+      date
+      dailyVolumeUSD
+      totalLiquidityUSD
+    }
+  }
+`
+
 export const GLOBAL_DATA = block => {
   const queryString = ` query uniswapFactories {
       uniswapFactories(
@@ -774,6 +784,27 @@ export const TOKENS_DYNAMIC = block => {
     }
   `
   return gql(queryString)
+}
+
+export const TOKEN_RECENT_DAY_DATA = tokenAddresses => {
+  const tokenQueries = tokenAddresses
+    .map(
+      (address, index) => `
+        token${index}: tokenDayDatas(
+          first: 2
+          orderBy: date
+          orderDirection: desc
+          where: { token: ${JSON.stringify(address)} }
+        ) {
+          date
+          priceUSD
+          dailyVolumeUSD
+        }
+      `
+    )
+    .join('')
+
+  return gql(`query recentTokenDayDatas { ${tokenQueries} }`)
 }
 
 export const TOKEN_DATA = (tokenAddress, block) => {

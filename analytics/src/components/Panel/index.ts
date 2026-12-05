@@ -28,7 +28,8 @@ const Panel = styled(RebassBox)`
   justify-content: flex-start;
   border-radius: 20px;
   border: 1px solid ${({ theme }) => theme.bg3};
-  box-shadow: none;
+  box-shadow: 0 8px 24px ${({ theme }) => theme.shadow1};
+  transition: border-color 180ms ease, box-shadow 180ms ease;
   :hover {
       cursor: ${({ hover }) => hover && 'pointer'};
       border-color: ${({ hover, theme }) => hover && theme.primary1};

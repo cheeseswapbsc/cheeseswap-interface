@@ -8,6 +8,7 @@ import {
   PAIRS_CURRENT,
   PAIRS_BULK,
   PAIRS_HISTORICAL_BULK,
+  PAIR_DAY_DATA_BULK,
   HOURLY_PAIR_RATES
 } from '../apollo/queries'
 
@@ -241,12 +242,55 @@ async function getBulkPairData(pairList, ethPrice, currentPairs) {
       return { ...obj, [cur.id]: cur }
     }, {})
 
+    const todayStart = dayjs.utc().startOf('day').unix()
+    const weekStart = dayjs.utc().subtract(7, 'day').startOf('day').unix()
+    let dailyVolumesByPair = {}
+    let dailyVolumeDataAvailable = false
+    if (
+      pairs.some(pair => !oneDayData?.[pair.id] || !oneWeekData?.[pair.id])
+    ) {
+      try {
+        const dailyResult = await queryWithCache(client, {
+          query: PAIR_DAY_DATA_BULK(pairList, weekStart),
+          fetchPolicy: 'cache-first'
+        })
+        const dailyData = dailyResult?.data?.pairDayDatas
+        if (Array.isArray(dailyData)) {
+          dailyVolumeDataAvailable = true
+          dailyVolumesByPair = dailyData.reduce((byPair, item) => {
+            const address = item.pairAddress.toLowerCase()
+            byPair[address] = byPair[address] || []
+            byPair[address].push(item)
+            return byPair
+          }, {})
+        } else {
+          throw new Error('Recent pair day query returned no day data')
+        }
+      } catch (error) {
+        console.warn('Unable to fetch recent pair day data', error)
+      }
+    }
+
     return pairs.map(pair => {
       const createdAt = Number(pair.createdAtTimestamp)
       const oneDayHistory = oneDayData?.[pair.id] || (createdAt > t1 ? undefined : pair)
       const twoDayHistory = twoDayData?.[pair.id] || (createdAt > t2 ? undefined : pair)
       const oneWeekHistory = oneWeekData?.[pair.id] || (createdAt > tWeek ? undefined : pair)
-      return parseData(pair, oneDayHistory, twoDayHistory, oneWeekHistory, Number(ethPrice) || 0, t1, tWeek)
+      const parsed = parseData(pair, oneDayHistory, twoDayHistory, oneWeekHistory, Number(ethPrice) || 0, t1, tWeek)
+      const dailyRows = dailyVolumesByPair[pair.id.toLowerCase()] || []
+      if (!oneDayData?.[pair.id]) {
+        parsed.oneDayVolumeUSD = dailyVolumeDataAvailable
+          ? dailyRows
+              .filter(item => Number(item.date) >= todayStart)
+              .reduce((volume, item) => volume + Number(item.dailyVolumeUSD || 0), 0)
+          : undefined
+      }
+      if (!oneWeekData?.[pair.id]) {
+        parsed.oneWeekVolumeUSD = dailyVolumeDataAvailable
+          ? dailyRows.reduce((volume, item) => volume + Number(item.dailyVolumeUSD || 0), 0)
+          : undefined
+      }
+      return parsed
     })
   } catch (e) {
     console.error('Unable to fetch top pair analytics', e)

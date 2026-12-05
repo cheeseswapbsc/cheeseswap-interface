@@ -15,6 +15,7 @@ import {
   GLOBAL_DATA,
   GLOBAL_TXNS,
   GLOBAL_CHART,
+  GLOBAL_RECENT_DAY_DATA,
   ETH_PRICE,
   ALL_PAIRS,
   ALL_TOKENS,
@@ -218,10 +219,12 @@ async function getGlobalData(ethPrice, oldEthPrice) {
   let out
   let oneDayData = {}
   let twoDayData = {}
+  let oneDayHistoryAvailable = false
+  let twoDayHistoryAvailable = false
 
   try {
     // get timestamps for the days
-    const utcCurrentTime = dayjs()
+    const utcCurrentTime = dayjs.utc()
     const utcOneDayBack = utcCurrentTime.subtract(1, 'day').unix()
     const utcTwoDaysBack = utcCurrentTime.subtract(2, 'day').unix()
     const utcOneWeekBack = utcCurrentTime.subtract(1, 'week').unix()
@@ -264,7 +267,13 @@ async function getGlobalData(ethPrice, oldEthPrice) {
           query: GLOBAL_DATA(oneDayBlock),
           fetchPolicy: 'cache-first'
         })
-        oneDayData = oneDayResult?.data?.uniswapFactories?.[0] || data
+        const historicalData = oneDayResult?.data?.uniswapFactories?.[0]
+        if (historicalData) {
+          oneDayData = historicalData
+          oneDayHistoryAvailable = true
+        } else {
+          oneDayData = data
+        }
       } else {
         console.log('One day block not available, using current data')
         oneDayData = data
@@ -280,7 +289,13 @@ async function getGlobalData(ethPrice, oldEthPrice) {
           query: GLOBAL_DATA(twoDayBlock),
           fetchPolicy: 'cache-first'
         })
-        twoDayData = twoDayResult?.data?.uniswapFactories?.[0] || data
+        const historicalData = twoDayResult?.data?.uniswapFactories?.[0]
+        if (historicalData) {
+          twoDayData = historicalData
+          twoDayHistoryAvailable = true
+        } else {
+          twoDayData = data
+        }
       } else {
         console.log('Two day block not available, using current data')
         twoDayData = data
@@ -350,11 +365,40 @@ async function getGlobalData(ethPrice, oldEthPrice) {
         previousLiquidityUSD
       )
 
+      let resolvedOneDayVolumeUSD = oneDayVolumeUSD
+      let resolvedVolumeChangeUSD = volumeChangeUSD
+      if (!oneDayHistoryAvailable || !twoDayHistoryAvailable) {
+        try {
+          const recentResult = await queryWithCache(client, {
+            query: GLOBAL_RECENT_DAY_DATA,
+            fetchPolicy: 'cache-first'
+          })
+          const recentDays = recentResult?.data?.uniswapDayDatas
+          if (!Array.isArray(recentDays)) {
+            throw new Error('Recent global day query returned no day data')
+          }
+          const todayStart = utcCurrentTime.startOf('day').unix()
+          const today = recentDays.find(day => Number(day.date) >= todayStart)
+          const previousDay = today ? recentDays.find(day => Number(day.date) < todayStart) : recentDays[0]
+          const dailyVolume = today ? Number(today.dailyVolumeUSD) || 0 : 0
+          if (!oneDayHistoryAvailable) {
+            resolvedOneDayVolumeUSD = dailyVolume
+          }
+          if (!oneDayHistoryAvailable || !twoDayHistoryAvailable) {
+            resolvedVolumeChangeUSD = previousDay
+              ? getPercentChange(dailyVolume, Number(previousDay.dailyVolumeUSD) || 0)
+              : 0
+          }
+        } catch (error) {
+          console.warn('Unable to load daily volume fallback', error)
+        }
+      }
+
       // add relevant fields with the calculated amounts onto the copy
-      out.oneDayVolumeUSD = oneDayVolumeUSD
+      out.oneDayVolumeUSD = resolvedOneDayVolumeUSD
       out.oneWeekVolume = oneWeekVolume
       out.weeklyVolumeChange = weeklyVolumeChange
-      out.volumeChangeUSD = volumeChangeUSD
+      out.volumeChangeUSD = resolvedVolumeChangeUSD
       out.liquidityChangeUSD = liquidityChangeUSD
       out.oneDayTxns = oneDayTxns
       out.txnChange = txnChange
@@ -634,7 +678,7 @@ export function useGlobalData() {
       let allTokens = await getAllTokensOnUniswap()
       updateAllTokensInUniswap(allTokens)
     }
-    if (!data && ethPrice && oldEthPrice) {
+    if (!data && ethPrice) {
       fetchData()
     }
   }, [ethPrice, oldEthPrice, update, data, updateAllPairsInUniswap, updateAllTokensInUniswap])

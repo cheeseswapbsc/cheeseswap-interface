@@ -43,8 +43,9 @@ const List = styled(Box)`
 const DashGrid = styled.div`
   display: grid;
   grid-gap: 1em;
-  grid-template-columns: 100px 1fr 1fr;
-  grid-template-areas: 'name liq vol';
+  min-width: 900px;
+  grid-template-columns: 1.5fr 0.6fr 1fr 1fr 1fr 1fr;
+  grid-template-areas: 'name symbol liq vol price change';
   padding: 0 1.125rem;
 
   > * {
@@ -56,32 +57,11 @@ const DashGrid = styled.div`
       width: 100px;
     }
   }
-
-  @media screen and (min-width: 680px) {
-    display: grid;
-    grid-gap: 1em;
-    grid-template-columns: 180px 1fr 1fr 1fr;
-    grid-template-areas: 'name symbol liq vol ';
-
-    > * {
-      justify-content: flex-end;
-      width: 100%;
-
-      &:first-child {
-        justify-content: flex-start;
-      }
-    }
-  }
-
-  @media screen and (min-width: 1080px) {
-    display: grid;
-    grid-gap: 0.5em;
-    grid-template-columns: 1.5fr 0.6fr 1fr 1fr 1fr 1fr;
-    grid-template-areas: 'name symbol liq vol price change';
-  }
 `
 
-const ListWrapper = styled.div``
+const ListWrapper = styled.div`
+  overflow-x: auto;
+`
 
 const ClickableText = styled(Text)`
   text-align: end;
@@ -130,7 +110,6 @@ function TopTokenList({ tokens, itemMax = 10 }) {
   const [sortDirection, setSortDirection] = useState(true)
   const [sortedColumn, setSortedColumn] = useState(SORT_FIELD.LIQ)
 
-  const below1080 = useMedia('(max-width: 1080px)')
   const below680 = useMedia('(max-width: 680px)')
   const below600 = useMedia('(max-width: 600px)')
 
@@ -185,7 +164,7 @@ function TopTokenList({ tokens, itemMax = 10 }) {
             <TokenLogo address={item.id} />
             <CustomLink style={{ marginLeft: '16px', whiteSpace: 'nowrap' }} to={'/analytics/token/' + item.id}>
               <FormattedName
-                text={below680 ? item.symbol : item.name}
+                text={item.name}
                 maxCharacters={below600 ? 8 : 16}
                 adjustSize={true}
                 link={true}
@@ -193,19 +172,17 @@ function TopTokenList({ tokens, itemMax = 10 }) {
             </CustomLink>
           </Row>
         </DataText>
-        {!below680 && (
-          <DataText area="symbol" color="text" fontWeight="700">
-            <FormattedName text={item.symbol.toUpperCase()} maxCharacters={5} />
-          </DataText>
-        )}
+        <DataText area="symbol" color="text" fontWeight="700">
+          <FormattedName text={item.symbol.toUpperCase()} maxCharacters={5} />
+        </DataText>
         <DataText area="liq">{formattedNum(item.totalLiquidityUSD, true)}</DataText>
-        <DataText area="vol">{formattedNum(item.oneDayVolumeUSD, true)}</DataText>
-        {!below1080 && (
-          <DataText area="price" color="text" fontWeight="700">
-            {formattedNum(item.priceUSD, true)}
-          </DataText>
-        )}
-        {!below1080 && <DataText area="change">{formattedPercent(item.priceChangeUSD)}</DataText>}
+        <DataText area="vol">
+          {Number.isFinite(Number(item.oneDayVolumeUSD)) ? formattedNum(item.oneDayVolumeUSD, true) : '—'}
+        </DataText>
+        <DataText area="price" color="text" fontWeight="700">
+          {Number.isFinite(Number(item.priceUSD)) ? formattedNum(item.priceUSD, true) : '—'}
+        </DataText>
+        <DataText area="change">{formattedPercent(item.priceChangeUSD)}</DataText>
       </DashGrid>
     )
   }
@@ -220,25 +197,23 @@ function TopTokenList({ tokens, itemMax = 10 }) {
             fontWeight="700"
             onClick={e => {
               setSortedColumn(SORT_FIELD.NAME)
-              setSortDirection(sortedColumn !== SORT_FIELD.NAMe ? true : !sortDirection)
+              setSortDirection(sortedColumn !== SORT_FIELD.NAME ? true : !sortDirection)
             }}
           >
-            {below680 ? 'Symbol' : 'Name'} {sortedColumn === SORT_FIELD.NAME ? (!sortDirection ? '↑' : '↓') : ''}
+            Name {sortedColumn === SORT_FIELD.NAME ? (!sortDirection ? '↑' : '↓') : ''}
           </ClickableText>
         </Flex>
-        {!below680 && (
-          <Flex alignItems="center">
-            <ClickableText
-              area="symbol"
-              onClick={e => {
-                setSortedColumn(SORT_FIELD.SYMBOL)
-                setSortDirection(sortedColumn !== SORT_FIELD.SYMBOL ? true : !sortDirection)
-              }}
-            >
-              Symbol {sortedColumn === SORT_FIELD.SYMBOL ? (!sortDirection ? '↑' : '↓') : ''}
-            </ClickableText>
-          </Flex>
-        )}
+        <Flex alignItems="center">
+          <ClickableText
+            area="symbol"
+            onClick={e => {
+              setSortedColumn(SORT_FIELD.SYMBOL)
+              setSortDirection(sortedColumn !== SORT_FIELD.SYMBOL ? true : !sortDirection)
+            }}
+          >
+            Symbol {sortedColumn === SORT_FIELD.SYMBOL ? (!sortDirection ? '↑' : '↓') : ''}
+          </ClickableText>
+        </Flex>
 
         <Flex alignItems="center">
           <ClickableText
@@ -263,33 +238,29 @@ function TopTokenList({ tokens, itemMax = 10 }) {
             {sortedColumn === SORT_FIELD.VOL ? (!sortDirection ? '↑' : '↓') : ''}
           </ClickableText>
         </Flex>
-        {!below1080 && (
-          <Flex alignItems="center">
-            <ClickableText
-              area="price"
-              onClick={e => {
-                setSortedColumn(SORT_FIELD.PRICE)
-                setSortDirection(sortedColumn !== SORT_FIELD.PRICE ? true : !sortDirection)
-              }}
-            >
-              Price {sortedColumn === SORT_FIELD.PRICE ? (!sortDirection ? '↑' : '↓') : ''}
-            </ClickableText>
-          </Flex>
-        )}
-        {!below1080 && (
-          <Flex alignItems="center">
-            <ClickableText
-              area="change"
-              onClick={e => {
-                setSortedColumn(SORT_FIELD.CHANGE)
-                setSortDirection(sortedColumn !== SORT_FIELD.CHANGE ? true : !sortDirection)
-              }}
-            >
-              Price Change (24hrs)
-              {sortedColumn === SORT_FIELD.CHANGE ? (!sortDirection ? '↑' : '↓') : ''}
-            </ClickableText>
-          </Flex>
-        )}
+        <Flex alignItems="center">
+          <ClickableText
+            area="price"
+            onClick={e => {
+              setSortedColumn(SORT_FIELD.PRICE)
+              setSortDirection(sortedColumn !== SORT_FIELD.PRICE ? true : !sortDirection)
+            }}
+          >
+            Price {sortedColumn === SORT_FIELD.PRICE ? (!sortDirection ? '↑' : '↓') : ''}
+          </ClickableText>
+        </Flex>
+        <Flex alignItems="center">
+          <ClickableText
+            area="change"
+            onClick={e => {
+              setSortedColumn(SORT_FIELD.CHANGE)
+              setSortDirection(sortedColumn !== SORT_FIELD.CHANGE ? true : !sortDirection)
+            }}
+          >
+            Price Change (24hrs)
+            {sortedColumn === SORT_FIELD.CHANGE ? (!sortDirection ? '↑' : '↓') : ''}
+          </ClickableText>
+        </Flex>
       </DashGrid>
       <Divider />
       <List p={0}>
