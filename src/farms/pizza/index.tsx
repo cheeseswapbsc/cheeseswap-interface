@@ -1,8 +1,9 @@
-import React from 'react'
+import React, { useMemo, useState } from 'react'
 import styled from 'styled-components'
 import { formatUnits } from 'ethers'
 import CurrencyLogo from '../../components/CurrencyLogo'
 import { PIZZA } from '../../constants'
+import { useActiveWeb3React } from '../../hooks'
 import FarmCard from './FarmCard'
 import { usePizzaFarmData } from './usePizzaFarmData'
 
@@ -189,6 +190,33 @@ const SectionHeading = styled.div`
   }
 `
 
+const FarmCount = styled.span`
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: ${({ theme }) => theme.colors.bg2};
+  color: ${({ theme }) => theme.colors.text2};
+  font-size: 0.72rem;
+  font-weight: 800;
+`
+
+const FarmFilters = styled.div`
+  display: flex;
+  gap: 6px;
+  margin: 0 2px 16px;
+`
+
+const FilterButton = styled.button<{ $active: boolean }>`
+  padding: 8px 13px;
+  border: 1px solid ${({ $active, theme }) => ($active ? theme.colors.primary1 : theme.colors.bg3)};
+  border-radius: 999px;
+  background: ${({ $active, theme }) => ($active ? theme.colors.primary6 : theme.colors.bg1)};
+  color: ${({ $active, theme }) => ($active ? theme.colors.primaryText1 : theme.colors.text2)};
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 800;
+`
+
 const FarmGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
@@ -231,6 +259,7 @@ const formatPizzaAmount = (amount?: bigint) => {
 }
 
 export default function PizzaFarm() {
+  const { account } = useActiveWeb3React()
   const {
     pizzaUsdPrice,
     farmTvlUsd,
@@ -240,6 +269,12 @@ export default function PizzaFarm() {
     isBsc,
     farmDataLoading
   } = usePizzaFarmData()
+  const [stakedOnly, setStakedOnly] = useState(false)
+
+  const visibleFarms = useMemo(
+    () => farms?.filter((farm) => !stakedOnly || farm.stakedBalance > 0n),
+    [farms, stakedOnly]
+  )
 
   return (
     <Page>
@@ -280,17 +315,33 @@ export default function PizzaFarm() {
             <h2>Active farms</h2>
             <p>Stake LP tokens to earn PIZZA. Connect your CheeseSwap wallet to manage a position.</p>
           </div>
-          {farms && <span>{farms.length} {farms.length === 1 ? 'farm' : 'farms'}</span>}
+          {farms && (
+            <FarmCount>
+              {farms.length} {farms.length === 1 ? 'farm' : 'farms'}
+            </FarmCount>
+          )}
         </SectionHeading>
+        {account && (
+          <FarmFilters>
+            <FilterButton type="button" $active={!stakedOnly} onClick={() => setStakedOnly(false)}>
+              All Farms
+            </FilterButton>
+            <FilterButton type="button" $active={stakedOnly} onClick={() => setStakedOnly(true)}>
+              My Farms
+            </FilterButton>
+          </FarmFilters>
+        )}
         {!isBsc ? (
           <FarmMessage>Connect your wallet and switch to BNB Chain to view and manage Pizza Farm positions.</FarmMessage>
         ) : farmDataLoading || farms === undefined ? (
           <FarmMessage>{farmDataLoading ? 'Loading live farm data…' : 'Farm data is currently unavailable.'}</FarmMessage>
-        ) : farms.length === 0 ? (
-          <FarmMessage>There are no active Pizza farms at the moment.</FarmMessage>
+        ) : visibleFarms?.length === 0 ? (
+          <FarmMessage>
+            {stakedOnly ? 'You do not have any active Pizza Farm positions.' : 'There are no active Pizza farms at the moment.'}
+          </FarmMessage>
         ) : (
           <FarmGrid>
-            {farms.map((farm) => <FarmCard key={farm.pid} farm={farm} />)}
+            {visibleFarms?.map((farm) => <FarmCard key={farm.pid} farm={farm} />)}
           </FarmGrid>
         )}
       </FarmSection>
