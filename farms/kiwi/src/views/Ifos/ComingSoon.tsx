@@ -63,7 +63,7 @@ const ComingSoon = () => {
               )}
             </Text>
             <Text mb={3}>
-              <LiquidityLink href="https://cheeseswap.app/#/add/ETH/0x2cc26dd730F548dc4ac291ae7D84a0C96980d2cB">
+              <LiquidityLink href="https://cheeseswap.app/add/ETH/0x2cc26dd730F548dc4ac291ae7D84a0C96980d2cB">
                 {TranslateString(506, 'Get KIWI-BNB LP >')}
               </LiquidityLink>
             </Text>

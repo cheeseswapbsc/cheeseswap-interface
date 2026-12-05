@@ -80,7 +80,7 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
-    "build": "rm -rf ./build && vite build",
+    "build": "rm -rf ./build && vite build && node scripts/generate-seo-pages.mjs",
     "preview": "vite preview",
     "lint": "tsc --noEmit"
   },

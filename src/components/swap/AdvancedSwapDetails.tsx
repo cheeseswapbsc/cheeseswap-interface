@@ -120,7 +120,7 @@ export function AdvancedSwapDetails({ trade }: AdvancedSwapDetailsProps) {
             </>
           )}
           <AutoColumn style={{ padding: '0 24px' }}>
-            <InfoLink href={'/#/analytics/pair/' + trade.route.pairs[0].liquidityToken.address}>
+            <InfoLink href={'/analytics/pair/' + trade.route.pairs[0].liquidityToken.address}>
               View Pair Analytics ↗
             </InfoLink>
           </AutoColumn>

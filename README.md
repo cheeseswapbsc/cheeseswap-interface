@@ -2,6 +2,19 @@
 
 # [CheeseSwap](https://cheeseswap.app) Web interface swap/exchange
 
+## GitHub Pages and SEO
+
+The site uses clean URL paths on `cheeseswap.app`. The GitHub Actions workflow in
+`.github/workflows/pages.yml` builds the Vite app, generates route-specific metadata and static
+HTML for the public routes in `seo/routes.json`, and deploys the `build` directory. In repository
+settings, configure **Pages → Build and deployment → GitHub Actions** and keep the custom domain
+set to `cheeseswap.app`.
+
+Run `yarn build` locally to generate and inspect the same output, including `sitemap.xml`. The
+GitHub Pages `404.html` fallback preserves direct links to dynamic client-side routes, while
+existing `/#/...` links are migrated to clean paths. Public overview, market, farm, and policy
+pages are indexable; wallet and transaction actions are marked `noindex`.
+
 # How to list your project on [CheeseSwap?](https://cheeseswap.app)
 
 ## Just create a Liquidity Pool on [CheeseSwap](https://cheeseswap.app) platform

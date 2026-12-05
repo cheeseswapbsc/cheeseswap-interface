@@ -4,7 +4,7 @@ import { Flex } from 'rebass'
 import Link from '../Link'
 
 const links = [
-  { url: '/#/swap', text: 'Swap' },
+  { url: '/swap', text: 'Swap' },
   { url: 'https://help.cheeseswap.app/', text: 'Help' },
   { url: 'https://github.com/cheeseswapbsc/cheeseswap-info', text: 'Github' }
 ]

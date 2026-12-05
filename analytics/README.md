@@ -1,6 +1,6 @@
 # Cheeseswap Analytics V2
 
-Analytics is now served inside the main CheeseSwap Vite app at `/#/analytics/home`.
+Analytics is now served inside the main CheeseSwap Vite app at `/analytics/home`.
 Overview, tokens, pairs, accounts, and detail pages use the main app router and theme.
 The standalone app source remains here for legacy reference.
 

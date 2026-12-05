@@ -48,7 +48,7 @@ const ContributeModal: React.FC<Props> = ({ currency, contract, currencyAddress,
         </Button>
       </Flex>
       <LinkExternal
-        href="https://cheeseswap.app/#/add/ETH/0x2cc26dd730F548dc4ac291ae7D84a0C96980d2cB"
+        href="https://cheeseswap.app/add/ETH/0x2cc26dd730F548dc4ac291ae7D84a0C96980d2cB"
         style={{ margin: 'auto' }}
       >
         {`Get ${currency}`}

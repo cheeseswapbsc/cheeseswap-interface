@@ -116,7 +116,7 @@ export function SwapPoolTabs({ active }: { active: 'swap' | 'pool' }) {
       <StyledNavLink id={`pool-nav-link`} to={'/pool'} isActive={() => active === 'pool'}>
         <TranslatedText translationId={74}>Pool</TranslatedText>
       </StyledNavLink>
-      <StyledAbsoluteLink id={`bridge-nav-link`} target="_blank" rel="noopener noreferrer" href={'#/bridge'}>
+      <StyledAbsoluteLink id={`bridge-nav-link`} href="/bridge">
         Cross Chain Swap
       </StyledAbsoluteLink>
     </Tabs>

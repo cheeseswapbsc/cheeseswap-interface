@@ -111,10 +111,10 @@ export default function Footer() {
       <Title>
       Products
       </Title>
-        <StyledAbsoluteLink href="#/swap" target="_blank" rel="nofollow noopener noreferrer">
+        <StyledAbsoluteLink href="/swap" rel="nofollow noopener noreferrer">
           Swap
         </StyledAbsoluteLink>
-        <StyledAbsoluteLink href="#/pool" target="_blank" rel="nofollow noopener noreferrer">
+        <StyledAbsoluteLink href="/pool" rel="nofollow noopener noreferrer">
           Liquidity Pool
         </StyledAbsoluteLink>
         </FooterWrapper>
@@ -152,10 +152,10 @@ export default function Footer() {
             </FooterWrapper>
       <FooterWrapper>
       <FooterWrapper2>
-      <StyledAbsoluteLink href="#/terms-of-service" aria-label="Terms of Service" target="_blank" rel="noopener noreferrer">
+      <StyledAbsoluteLink href="/terms-of-service" aria-label="Terms of Service" rel="noopener noreferrer">
         Terms of Service
       </StyledAbsoluteLink>
-      <StyledAbsoluteLink href="#/privacy-policy" aria-label="Privacy Policy" target="_blank" rel="noopener noreferrer">
+      <StyledAbsoluteLink href="/privacy-policy" aria-label="Privacy Policy" rel="noopener noreferrer">
         Privacy Policy
       </StyledAbsoluteLink>
       </FooterWrapper2>

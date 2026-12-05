@@ -685,7 +685,7 @@ export default function TransactionsPage() {
             ? 'Showing last tracked transactions by GraphQL API. To view more details & depth data visit'
             : 'GraphQL feed temporarily unavailable. Displaying your latest wallet swaps instead.'}
         </span>
-        <BottomLink href="/#/analytics/home">
+        <BottomLink href="/analytics/home">
           Analytics ↗
         </BottomLink>
       </BottomNote>

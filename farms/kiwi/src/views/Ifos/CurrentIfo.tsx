@@ -52,7 +52,7 @@ const Ifo = () => {
             <li>{TranslateString(598, 'Get KIWI-BNB LP tokens by adding KIWI and BNB liquidity')}</li>
           </List>
           <Flex mb="16px">
-            <LinkExternal href="https://cheeseswap.app/#/swap?inputCurrency=0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c&outputCurrency=0x2cc26dd730f548dc4ac291ae7d84a0c96980d2cb" mr="16px">
+            <LinkExternal href="https://cheeseswap.app/swap?inputCurrency=0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c&outputCurrency=0x2cc26dd730f548dc4ac291ae7d84a0c96980d2cb" mr="16px">
               {TranslateString(999, 'Buy Kiwi')}
             </LinkExternal>
             <LinkExternal href="https://swap.kiwifinance.app/#/add/ETH/0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82">

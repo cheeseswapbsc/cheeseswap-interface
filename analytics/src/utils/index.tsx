@@ -70,13 +70,13 @@ export function getTimeframe(timeWindow) {
 export function getPoolLink(token0Address, token1Address = null, remove = false) {
   if (!token1Address) {
     return (
-      `/#/` +
+      `/` +
       (remove ? `remove` : `add`) +
       `/${token0Address === '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c' ? 'ETH' : token0Address}/${'ETH'}`
     )
   } else {
     return (
-      `/#/` +
+      `/` +
       (remove ? `remove` : `add`) +
       `/${token0Address === '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c' ? 'ETH' : token0Address}/${
         token1Address === '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c' ? 'ETH' : token1Address
@@ -87,9 +87,9 @@ export function getPoolLink(token0Address, token1Address = null, remove = false)
 
 export function getSwapLink(token0Address, token1Address = null) {
   if (!token1Address) {
-    return `/#/swap?inputCurrency=${token0Address}`
+    return `/swap?inputCurrency=${token0Address}`
   } else {
-    return `/#/swap?inputCurrency=${
+    return `/swap?inputCurrency=${
       token0Address === '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c' ? 'ETH' : token0Address
     }&outputCurrency=${token1Address === '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c' ? 'ETH' : token1Address}`
   }

@@ -30,6 +30,7 @@ import { Hover, PageWrapper, ContentWrapper, StyledIcon } from '../components'
 import { PlusCircle, Bookmark } from 'react-feather'
 import FormattedName from '../components/FormattedName'
 import { useListedTokens } from '../contexts/Application'
+import { applySEO, getSEOPage } from '../../../src/seo/metadata'
 
 const DashboardWrapper = styled.div`
   width: 100%;
@@ -104,6 +105,21 @@ function TokenPage({ address, history }) {
     oneDayTxns,
     txnChange
   } = useTokenData(address)
+
+  useEffect(() => {
+    const page = getSEOPage(window.location.pathname)
+    if (!symbol) {
+      applySEO(page)
+      return
+    }
+    const tokenLabel = name ? `${name} (${symbol})` : symbol
+    applySEO({
+      ...page,
+      title: `${tokenLabel} Token Analytics | CheeseSwap`,
+      description: `Explore indexed price, liquidity, trading volume, and recent activity for ${tokenLabel} (${address}) on BNB Smart Chain.`,
+      heading: `${tokenLabel} market analytics`
+    })
+  }, [address, name, symbol])
 
   useEffect(() => {
     document.querySelector('body').scrollTo(0, 0)

@@ -1,0 +1,220 @@
+{
+  "staticPages": [
+    {
+      "path": "/",
+      "title": "CheeseSwap | BNB Chain Token Swap and DeFi Analytics",
+      "description": "Swap BEP-20 tokens, explore liquidity, and review market analytics on CheeseSwap, a decentralized exchange interface for BNB Smart Chain.",
+      "indexable": true,
+      "schemaType": "WebSite",
+      "heading": "Trade and explore on BNB Smart Chain",
+      "intro": "CheeseSwap brings token swaps, liquidity tools, farms, and market analytics together in one interface for BNB Smart Chain.",
+      "sections": [
+        {
+          "heading": "Swap BEP-20 tokens",
+          "text": "Compare the available route and estimated price impact before confirming a token swap. Transactions are submitted from your connected wallet and remain subject to network conditions."
+        },
+        {
+          "heading": "Explore markets and analytics",
+          "text": "Use CheeseSwap Analytics to review token and pair prices, liquidity, trading volume, and recent on-chain activity. Indexed market data can be delayed or incomplete."
+        },
+        {
+          "heading": "Liquidity and farms",
+          "text": "Explore liquidity tools and farm pages. Review the current on-chain details and program terms before participating; token prices and reward rates can change."
+        }
+      ]
+    },
+    {
+      "path": "/analytics/home",
+      "title": "CheeseSwap Analytics | BNB Chain Market Overview",
+      "description": "Explore BNB Smart Chain token prices, total value locked, trading volume, transactions, and market trends with CheeseSwap Analytics.",
+      "indexable": true,
+      "schemaType": "CollectionPage",
+      "heading": "CheeseSwap market analytics",
+      "intro": "Explore market activity indexed from BNB Smart Chain liquidity pools. Analytics are informational and may be delayed, incomplete, or differ from executable swap quotes.",
+      "sections": [
+        {
+          "heading": "Market overview",
+          "text": "The overview summarizes tracked liquidity, trading activity, and transactions for the markets available to the analytics indexer."
+        },
+        {
+          "heading": "Historical data",
+          "text": "Charts depend on indexed historical data. A missing interval or unavailable chart does not imply that a market had no activity."
+        }
+      ]
+    },
+    {
+      "path": "/analytics/tokens",
+      "title": "Top Tokens | CheeseSwap Analytics",
+      "description": "Browse BNB Smart Chain tokens and compare available prices, liquidity, trading volume, and price changes on CheeseSwap Analytics.",
+      "indexable": true,
+      "schemaType": "CollectionPage",
+      "heading": "BNB Chain token markets",
+      "intro": "Browse tokens with tracked liquidity and market activity. Values are derived from indexed on-chain data and are not investment recommendations.",
+      "sections": [
+        {
+          "heading": "Token market data",
+          "text": "Token pages can include current price estimates, liquidity, trading volume, price movement, linked pairs, and recent transactions where data is available."
+        }
+      ]
+    },
+    {
+      "path": "/analytics/pairs",
+      "title": "Top Trading Pairs | CheeseSwap Analytics",
+      "description": "Explore BNB Smart Chain trading pairs with available liquidity, volume, fees, and other market statistics on CheeseSwap Analytics.",
+      "indexable": true,
+      "schemaType": "CollectionPage",
+      "heading": "BNB Chain trading pairs",
+      "intro": "Review tracked pair activity and liquidity across markets indexed by CheeseSwap Analytics.",
+      "sections": [
+        {
+          "heading": "Pair analytics",
+          "text": "Pair pages can show token composition, liquidity, price history, trading volume, and estimated fees when those measurements are available from the indexer."
+        }
+      ]
+    },
+    {
+      "path": "/farms/pizza",
+      "title": "Pizza Farm | CheeseSwap",
+      "description": "Explore the Pizza Farm page on CheeseSwap. Review current on-chain details and program terms before participating.",
+      "indexable": true,
+      "schemaType": "WebPage",
+      "heading": "Pizza Farm",
+      "intro": "Explore the Pizza Farm interface and review its current on-chain information before taking any action.",
+      "sections": [
+        {
+          "heading": "Understand the risks",
+          "text": "DeFi participation involves smart-contract, liquidity, and token-price risks. Any displayed reward rate is variable and is not guaranteed."
+        }
+      ]
+    },
+    {
+      "path": "/farms/mango",
+      "title": "Mango Farm | CheeseSwap",
+      "description": "Explore the Mango Farm page on CheeseSwap. Review current on-chain details and program terms before participating.",
+      "indexable": true,
+      "schemaType": "WebPage",
+      "heading": "Mango Farm",
+      "intro": "Explore the Mango Farm interface and review its current on-chain information before taking any action.",
+      "sections": [
+        {
+          "heading": "Understand the risks",
+          "text": "DeFi participation involves smart-contract, liquidity, and token-price risks. Any displayed reward rate is variable and is not guaranteed."
+        }
+      ]
+    },
+    {
+      "path": "/farms/kiwi",
+      "title": "Kiwi Farm | CheeseSwap",
+      "description": "Explore the Kiwi Farm page on CheeseSwap. Review current on-chain details and program terms before participating.",
+      "indexable": true,
+      "schemaType": "WebPage",
+      "heading": "Kiwi Farm",
+      "intro": "Explore the Kiwi Farm interface and review its current on-chain information before taking any action.",
+      "sections": [
+        {
+          "heading": "Understand the risks",
+          "text": "DeFi participation involves smart-contract, liquidity, and token-price risks. Any displayed reward rate is variable and is not guaranteed."
+        }
+      ]
+    },
+    {
+      "path": "/farms/hots",
+      "title": "Hots Farm | CheeseSwap",
+      "description": "Explore the Hots Farm page on CheeseSwap. Review current on-chain details and program terms before participating.",
+      "indexable": true,
+      "schemaType": "WebPage",
+      "heading": "Hots Farm",
+      "intro": "Explore the Hots Farm interface and review its current on-chain information before taking any action.",
+      "sections": [
+        {
+          "heading": "Understand the risks",
+          "text": "DeFi participation involves smart-contract, liquidity, and token-price risks. Any displayed reward rate is variable and is not guaranteed."
+        }
+      ]
+    },
+    {
+      "path": "/privacy-policy",
+      "title": "Privacy Policy | CheeseSwap",
+      "description": "Read the CheeseSwap privacy policy and learn how the interface handles information and third-party services.",
+      "indexable": true,
+      "schemaType": "WebPage",
+      "heading": "CheeseSwap privacy policy",
+      "intro": "Review the privacy policy in the CheeseSwap interface for information about the data and third-party services used by the app.",
+      "sections": [
+        {
+          "heading": "Review the full policy",
+          "text": "The policy page in the application is the authoritative source for the current terms."
+        }
+      ]
+    },
+    {
+      "path": "/terms-of-service",
+      "title": "Terms of Service | CheeseSwap",
+      "description": "Read the terms of service that apply when using the CheeseSwap interface.",
+      "indexable": true,
+      "schemaType": "WebPage",
+      "heading": "CheeseSwap terms of service",
+      "intro": "Review the terms of service in the CheeseSwap interface before using its trading, liquidity, or analytics tools.",
+      "sections": [
+        {
+          "heading": "Review the full terms",
+          "text": "The terms page in the application is the authoritative source for the current terms."
+        }
+      ]
+    },
+    {
+      "path": "/swap",
+      "title": "Swap Tokens | CheeseSwap",
+      "description": "Swap tokens using the CheeseSwap interface.",
+      "indexable": false
+    },
+    {
+      "path": "/send",
+      "title": "Send Tokens | CheeseSwap",
+      "description": "Send tokens using the CheeseSwap interface.",
+      "indexable": false
+    },
+    {
+      "path": "/find",
+      "title": "Find Liquidity | CheeseSwap",
+      "description": "Find liquidity pools using the CheeseSwap interface.",
+      "indexable": false
+    },
+    {
+      "path": "/pool",
+      "title": "Liquidity Pools | CheeseSwap",
+      "description": "Manage liquidity pools using the CheeseSwap interface.",
+      "indexable": false
+    },
+    {
+      "path": "/bridge",
+      "title": "Bridge Assets | CheeseSwap",
+      "description": "Bridge assets using the CheeseSwap interface.",
+      "indexable": false
+    },
+    {
+      "path": "/recover",
+      "title": "Recover Liquidity Tokens | CheeseSwap",
+      "description": "Use the CheeseSwap recovery tools to review liquidity token recovery options.",
+      "indexable": false
+    },
+    {
+      "path": "/transactions",
+      "title": "Transactions | CheeseSwap",
+      "description": "View your recent CheeseSwap transactions.",
+      "indexable": false
+    },
+    {
+      "path": "/add",
+      "title": "Add Liquidity | CheeseSwap",
+      "description": "Add liquidity using the CheeseSwap interface.",
+      "indexable": false
+    },
+    {
+      "path": "/analytics/accounts",
+      "title": "Account Analytics | CheeseSwap",
+      "description": "Review an account's available market activity in CheeseSwap Analytics.",
+      "indexable": false
+    }
+  ]
+}

@@ -12,11 +12,11 @@ const config: MenuEntry[] = [
     items: [
       {
         label: 'Exchange',
-        href: 'https://cheeseswap.app/#/swap',
+        href: 'https://cheeseswap.app/swap',
       },
       {
         label: 'Liquidity',
-        href: 'https://cheeseswap.app/#/pool',
+        href: 'https://cheeseswap.app/pool',
       },
     ],
   },
@@ -41,19 +41,19 @@ const config: MenuEntry[] = [
     items: [
       {
         label: 'Overview',
-        href: '/#/analytics/home',
+        href: '/analytics/home',
       },
       {
         label: 'Tokens',
-        href: '/#/analytics/token/0xcfdf8a80fecaeecc144fa74c0df8691bfd0e26e3',
+        href: '/analytics/token/0xcfdf8a80fecaeecc144fa74c0df8691bfd0e26e3',
       },
       {
         label: 'Pairs',
-        href: '/#/analytics/pair/0xdf8481f4ffb688d940f59f839c2613cc6c40a79e',
+        href: '/analytics/pair/0xdf8481f4ffb688d940f59f839c2613cc6c40a79e',
       },
       {
         label: 'Accounts',
-        href: '/#/analytics/accounts',
+        href: '/analytics/accounts',
       },
     ],
   },

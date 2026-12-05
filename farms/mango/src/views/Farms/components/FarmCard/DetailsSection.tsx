@@ -55,8 +55,8 @@ const DetailsSection: React.FC<ExpandableSectionProps> = ({
         <StyledLinkExternal
           href={
             isTokenOnly
-              ? `https://cheeseswap.app/#/swap/${tokenAddresses[process.env.REACT_APP_CHAIN_ID]}`
-              : `https://cheeseswap.app/#/add/${liquidityUrlPathParts}`
+              ? `https://cheeseswap.app/swap/${tokenAddresses[process.env.REACT_APP_CHAIN_ID]}`
+              : `https://cheeseswap.app/add/${liquidityUrlPathParts}`
           }
         >
           {lpLabel}

@@ -30,6 +30,7 @@ import { usePathDismissed, useSavedPairs } from '../contexts/LocalStorage'
 import { Bookmark, PlusCircle } from 'react-feather'
 import FormattedName from '../components/FormattedName'
 import { useListedTokens } from '../contexts/Application'
+import { applySEO, getSEOPage } from '../../../src/seo/metadata'
 
 const DashboardWrapper = styled.div`
   width: 100%;
@@ -120,6 +121,21 @@ function PairPage({ pairAddress, history }) {
     volumeChangeUntracked,
     liquidityChangeUSD
   } = usePairData(pairAddress)
+
+  useEffect(() => {
+    const page = getSEOPage(window.location.pathname)
+    if (!token0?.symbol || !token1?.symbol) {
+      applySEO(page)
+      return
+    }
+    const pairLabel = `${token0.symbol}/${token1.symbol}`
+    applySEO({
+      ...page,
+      title: `${pairLabel} Pair Analytics | CheeseSwap`,
+      description: `Explore indexed liquidity, trading volume, estimated fees, and price history for the ${pairLabel} pair (${pairAddress}) on BNB Smart Chain.`,
+      heading: `${pairLabel} market analytics`
+    })
+  }, [pairAddress, token0?.symbol, token1?.symbol])
 
   useEffect(() => {
     document.querySelector('body').scrollTo(0, 0)

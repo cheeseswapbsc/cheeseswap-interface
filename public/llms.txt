@@ -1,0 +1,25 @@
+# CheeseSwap
+
+> CheeseSwap is a decentralized exchange interface and analytics app for BNB Smart Chain.
+
+## Public pages
+
+- [Home](https://cheeseswap.app/)
+- [Analytics overview](https://cheeseswap.app/analytics/home/)
+- [Token markets](https://cheeseswap.app/analytics/tokens/)
+- [Trading pairs](https://cheeseswap.app/analytics/pairs/)
+- [Pizza Farm](https://cheeseswap.app/farms/pizza/)
+- [Mango Farm](https://cheeseswap.app/farms/mango/)
+- [Kiwi Farm](https://cheeseswap.app/farms/kiwi/)
+- [Hots Farm](https://cheeseswap.app/farms/hots/)
+- [Privacy policy](https://cheeseswap.app/privacy-policy/)
+- [Terms of service](https://cheeseswap.app/terms-of-service/)
+
+## Data notes
+
+Market values are derived from indexed on-chain data and may be delayed, incomplete, or differ from an executable transaction quote. This information is not financial advice.
+
+## Discovery
+
+- Sitemap: https://cheeseswap.app/sitemap.xml
+- Robots: https://cheeseswap.app/robots.txt

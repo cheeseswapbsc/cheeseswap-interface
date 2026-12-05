@@ -1,18 +1,18 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react'
-import { HashRouter, Route, Switch, Link as RouterLink } from 'react-router-dom'
+import { BrowserRouter, Route, Switch, Link as RouterLink } from 'react-router-dom'
 import styled from 'styled-components'
 import GoogleAnalyticsReporter from '../components/analytics/GoogleAnalyticsReporter'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import Popups from '../components/Popups'
-// import BottomRightPopup from '../components/BottomRightPopup'
 import Web3ReactManager from '../components/Web3ReactManager'
+import SEOContent from '../seo/SEOContent'
+import SEOManager from '../seo/SEOManager'
 import {
   RedirectDuplicateTokenIds,
   RedirectOldAddLiquidityPathStructure,
   RedirectToAddLiquidity
 } from './AddLiquidity/redirects'
-// import Farm from './Farm'
 import { RedirectOldRemoveLiquidityPathStructure } from './RemoveLiquidity/redirects'
 import { RedirectPathToSwapOnly, RedirectToSwap } from './Swap/redirects'
 import { EN } from '../constants/localisation/languageCodes'
@@ -35,6 +35,7 @@ const MangoFarm = lazy(() => import('../farms/mango'))
 const KiwiFarm = lazy(() => import('../farms/kiwi'))
 const HotsFarm = lazy(() => import('../farms/hots'))
 const AnalyticsPage = lazy(() => import('../analytics'))
+const HomePage = lazy(() => import('./Home'))
 
 const AppWrapper = styled.div`
   display: flex;
@@ -199,8 +200,9 @@ export default function App() {
 
   return (
     <Suspense fallback={null}>
-      <HashRouter>
+      <BrowserRouter>
         <Route component={GoogleAnalyticsReporter} />
+        <SEOManager />
         <AppWrapper>
           <LanguageContext.Provider
             value={{ selectedLanguage, setSelectedLanguage, translatedLanguage, setTranslatedLanguage }}
@@ -228,23 +230,23 @@ export default function App() {
                <ContentWrapper>
                 <Web3ReactManager>
                   <Switch>
-                    <Route exact strict path="/swap" component={Swap} />
-                    {/*<Route exact strict path="/farm" component={Farm} />*/}
-                    <Route exact strict path="/swap/:outputCurrency" component={RedirectToSwap} />
-                    <Route exact strict path="/send" component={RedirectPathToSwapOnly} />
-                    <Route exact strict path="/find" component={PoolFinder} />
-                    <Route exact strict path="/pool" component={Pool} />
-                    <Route exact strict path="/bridge" component={CrossChainBridge} />
-                    <Route exact strict path="/farms/pizza" component={PizzaFarm} />
-                    <Route exact strict path="/farms/mango" component={MangoFarm} />
-                    <Route exact strict path="/farms/kiwi" component={KiwiFarm} />
-                    <Route exact strict path="/farms/hots" component={HotsFarm} />
+                    <Route exact path="/" component={HomePage} />
+                    <Route exact path="/swap" component={Swap} />
+                    <Route exact path="/swap/:outputCurrency" component={RedirectToSwap} />
+                    <Route exact path="/send" component={RedirectPathToSwapOnly} />
+                    <Route exact path="/find" component={PoolFinder} />
+                    <Route exact path="/pool" component={Pool} />
+                    <Route exact path="/bridge" component={CrossChainBridge} />
+                    <Route exact path="/farms/pizza" component={PizzaFarm} />
+                    <Route exact path="/farms/mango" component={MangoFarm} />
+                    <Route exact path="/farms/kiwi" component={KiwiFarm} />
+                    <Route exact path="/farms/hots" component={HotsFarm} />
                     <Route path="/analytics" component={AnalyticsPage} />
-                  <Route exact strict path="/recover" component={Recover} />
-                    <Route exact strict path="/transactions" component={TransactionsPage} />
-                    <Route exact strict path="/privacy-policy" component={PrivacyPolicy} />
-                    <Route exact strict path="/terms-of-service" component={TermsOfService} />
-                    <Route exact strict path="/create" component={RedirectToAddLiquidity} />
+                    <Route exact path="/recover" component={Recover} />
+                    <Route exact path="/transactions" component={TransactionsPage} />
+                    <Route exact path="/privacy-policy" component={PrivacyPolicy} />
+                    <Route exact path="/terms-of-service" component={TermsOfService} />
+                    <Route exact path="/create" component={RedirectToAddLiquidity} />
                     <Route exact path="/add" component={AddLiquidity} />
                     <Route exact path="/add/:currencyIdA" component={RedirectOldAddLiquidityPathStructure} />
                     <Route exact path="/add/:currencyIdA/:currencyIdB" component={RedirectDuplicateTokenIds} />
@@ -254,13 +256,13 @@ export default function App() {
                   </Switch>
                 </Web3ReactManager>
                </ContentWrapper>
+                <SEOContent />
               </BodyWrapper>
               <Footer />
-        {/*   <BottomRightPopup /> */}
             </TranslationsContext.Provider>
           </LanguageContext.Provider>
         </AppWrapper>
-      </HashRouter>
+      </BrowserRouter>
     </Suspense>
   )
 }

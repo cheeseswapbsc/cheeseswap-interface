@@ -111,7 +111,6 @@ function App() {
             <Switch>
               <Route
                 exact
-                strict
                 path={`${ANALYTICS_BASE}/token/:tokenAddress`}
                 render={({ match }) => {
                   if (OVERVIEW_TOKEN_BLACKLIST.includes(match.params.tokenAddress.toLowerCase())) {
@@ -135,7 +134,6 @@ function App() {
               />
               <Route
                 exact
-                strict
                 path={`${ANALYTICS_BASE}/pair/:pairAddress`}
                 render={({ match }) => {
                   if (PAIR_BLACKLIST.includes(match.params.pairAddress.toLowerCase())) {
@@ -159,7 +157,6 @@ function App() {
               />
               <Route
                 exact
-                strict
                 path={`${ANALYTICS_BASE}/account/:accountAddress`}
                 render={({ match }) => {
                   if (isAddress(match.params.accountAddress.toLowerCase())) {

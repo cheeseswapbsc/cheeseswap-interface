@@ -12,11 +12,11 @@ const config: MenuEntry[] = [
     items: [
       {
         label: 'Swap',
-        href: 'https://cheeseswap.app/#/swap?inputCurrency=0x3d29cdb00cb183a0aeceea4fb73f55e1450af3d4&outputCurrency=ETH',
+        href: 'https://cheeseswap.app/swap?inputCurrency=0x3d29cdb00cb183a0aeceea4fb73f55e1450af3d4&outputCurrency=ETH',
       },
       {
         label: 'Liquidity',
-        href: 'https://cheeseswap.app/#/add/ETH/0x3d29cdb00cb183a0aeceea4fb73f55e1450af3d4',
+        href: 'https://cheeseswap.app/add/ETH/0x3d29cdb00cb183a0aeceea4fb73f55e1450af3d4',
       },
     ],
   },
@@ -51,19 +51,19 @@ const config: MenuEntry[] = [
     items: [
       {
         label: 'Overview',
-        href: '/#/analytics/home',
+        href: '/analytics/home',
       },
       {
         label: 'Tokens',
-        href: '/#/analytics/token/0x3d29cdb00cb183a0aeceea4fb73f55e1450af3d4',
+        href: '/analytics/token/0x3d29cdb00cb183a0aeceea4fb73f55e1450af3d4',
       },
       {
         label: 'Pairs',
-        href: '/#/analytics/pair/0xB0361a92E2646F9F11f1670484f09D585fe4a419',
+        href: '/analytics/pair/0xB0361a92E2646F9F11f1670484f09D585fe4a419',
       },
       {
         label: 'Accounts',
-        href: '/#/analytics/accounts',
+        href: '/analytics/accounts',
       },
     ],
   },

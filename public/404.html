@@ -1,12 +1,16 @@
 <!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
   <head>
-    <meta charset="utf-8">
-    <title>Redirecting...</title>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>CheeseSwap</title>
     <script>
-      sessionStorage.redirect = location.pathname;
+      const requestedPath = window.location.pathname + window.location.search + window.location.hash;
+      window.location.replace('/?redirect=' + encodeURIComponent(requestedPath));
     </script>
-    <meta http-equiv="refresh" content="0;URL='/'" />
   </head>
-  <body></body>
+  <body>
+    <p>Opening CheeseSwap…</p>
+  </body>
 </html>

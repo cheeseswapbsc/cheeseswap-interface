@@ -5,8 +5,8 @@ import { nodePolyfills } from 'vite-plugin-node-polyfills'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  // Relative base so the build works on IPFS / any sub-path (HashRouter is used)
-  base: './',
+  // Root-based assets are required for clean routes on the custom GitHub Pages domain.
+  base: '/',
   // Expose CRA-style REACT_APP_* env vars via import.meta.env
   envPrefix: 'REACT_APP_',
   plugins: [
