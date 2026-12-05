@@ -321,23 +321,25 @@ export default function PizzaFarm() {
             </FarmCount>
           )}
         </SectionHeading>
-        {account && (
-          <FarmFilters>
-            <FilterButton type="button" $active={!stakedOnly} onClick={() => setStakedOnly(false)}>
-              All Farms
-            </FilterButton>
-            <FilterButton type="button" $active={stakedOnly} onClick={() => setStakedOnly(true)}>
-              My Farms
-            </FilterButton>
-          </FarmFilters>
-        )}
+        <FarmFilters>
+          <FilterButton type="button" $active={!stakedOnly} onClick={() => setStakedOnly(false)}>
+            All Farms
+          </FilterButton>
+          <FilterButton type="button" $active={stakedOnly} onClick={() => setStakedOnly(true)}>
+            My Farms
+          </FilterButton>
+        </FarmFilters>
         {!isBsc ? (
           <FarmMessage>Connect your wallet and switch to BNB Chain to view and manage Pizza Farm positions.</FarmMessage>
         ) : farmDataLoading || farms === undefined ? (
           <FarmMessage>{farmDataLoading ? 'Loading live farm data…' : 'Farm data is currently unavailable.'}</FarmMessage>
         ) : visibleFarms?.length === 0 ? (
           <FarmMessage>
-            {stakedOnly ? 'You do not have any active Pizza Farm positions.' : 'There are no active Pizza farms at the moment.'}
+            {stakedOnly
+              ? account
+                ? 'You do not have any active Pizza Farm positions.'
+                : 'Connect your wallet to view your Pizza Farm positions.'
+              : 'There are no active Pizza farms at the moment.'}
           </FarmMessage>
         ) : (
           <FarmGrid>
