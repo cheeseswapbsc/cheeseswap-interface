@@ -1,3 +1,4 @@
+// The configured analytics subgraph indexes this factory deployment, not the swap app's current factory.
 export const FACTORY_ADDRESS = '0xdd538e4fd1b69b7863e1f741213276a6cf1efb3b'
 
 export const BUNDLE_ID = '1'

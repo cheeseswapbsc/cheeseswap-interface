@@ -451,10 +451,25 @@ export const GLOBAL_CHART = gql`
 
 export const GLOBAL_RECENT_DAY_DATA = gql`
   query recentUniswapDayDatas {
-    uniswapDayDatas(first: 2, orderBy: date, orderDirection: desc) {
+    uniswapDayDatas(first: 3, orderBy: date, orderDirection: desc) {
       date
       dailyVolumeUSD
       totalLiquidityUSD
+      txCount
+    }
+  }
+`
+
+export const GLOBAL_RECENT_TRANSACTIONS = gql`
+  query recentTransactions($timestamp: Int!, $skip: Int!) {
+    transactions(
+      first: 1000
+      skip: $skip
+      orderBy: timestamp
+      orderDirection: desc
+      where: { timestamp_gt: $timestamp }
+    ) {
+      id
     }
   }
 `

@@ -1,10 +1,9 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react'
-import { ResponsiveContainer } from '../../utils/rechartsCompat'
+import React, { useState, useMemo } from 'react'
 import { timeframeOptions } from '../../constants'
 import { useGlobalChartData, useGlobalData } from '../../contexts/GlobalData'
 import { useMedia } from 'react-use'
 import DropdownSelect from '../DropdownSelect'
-import TradingViewChart, { CHART_TYPES } from '../TradingviewChart'
+import TradingViewChart from '../TradingviewChart'
 import { RowFixed } from '../Row'
 import { OptionButton } from '../ButtonStyled'
 // getTimeframe not needed for 10-day local view
@@ -63,7 +62,7 @@ const GlobalChart = ({ display }) => {
       Object.keys(currentData)
         ?.map((key) => {
           let item = currentData[key]
-          // use localStartTime (last 10 days) as minimum for chart display
+          // Filter the series to the selected date range.
           if (item && item.date >= localStartTime) {
             return item
           }
@@ -74,21 +73,6 @@ const GlobalChart = ({ display }) => {
   }, [dailyData, localStartTime, volumeWindow, weeklyData])
   const below800 = useMedia('(max-width: 800px)')
 
-  // update the width on a window resize
-  const ref = useRef()
-  const isClient = typeof window === 'object'
-  const [width, setWidth] = useState(ref?.current?.container?.clientWidth)
-  useEffect(() => {
-    if (!isClient) {
-      return false
-    }
-    function handleResize() {
-      setWidth(ref?.current?.container?.clientWidth ?? width)
-    }
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [isClient, width]) // Empty array ensures that effect is only run on mount and unmount
-
   return chartDataFiltered ? (
     <>
       {below800 && (
@@ -98,33 +82,24 @@ const GlobalChart = ({ display }) => {
       {/* time period selectors: rendered below the charts in a compact size */}
 
       {chartDataFiltered && chartView === CHART_VIEW.LIQUIDITY && (
-        <ResponsiveContainer aspect={60 / 28} ref={ref}>
-          <TradingViewChart
-            data={chartDataFiltered}
-            base={totalLiquidityUSD}
-            baseChange={liquidityChangeUSD}
-            title="Total Value Locked (TVL)"
-            field="totalLiquidityUSD"
-            width={width}
-            type={CHART_TYPES.BAR}
-            defaultWindow={timeWindow === timeframeOptions.MONTH ? 'full' : 30}
-          />
-        </ResponsiveContainer>
+        <TradingViewChart
+          data={chartDataFiltered}
+          base={totalLiquidityUSD}
+          baseChange={liquidityChangeUSD}
+          title="Total Value Locked (TVL)"
+          field="totalLiquidityUSD"
+          defaultWindow={timeWindow === timeframeOptions.MONTH ? 'full' : 30}
+        />
       )}
       {chartDataFiltered && chartView === CHART_VIEW.VOLUME && (
-        <ResponsiveContainer aspect={60 / 28}>
-          <TradingViewChart
-            data={chartDataFiltered}
-            base={volumeWindow === VOLUME_WINDOW.WEEKLY ? oneWeekVolume : oneDayVolumeUSD}
-            baseChange={volumeWindow === VOLUME_WINDOW.WEEKLY ? weeklyVolumeChange : volumeChangeUSD}
-            title={volumeWindow === VOLUME_WINDOW.WEEKLY ? 'Total Volume (USD) (7d)' : 'Total Volume (USD)'}
-            field={volumeWindow === VOLUME_WINDOW.WEEKLY ? 'weeklyVolumeUSD' : 'dailyVolumeUSD'}
-            width={width}
-            type={CHART_TYPES.BAR}
-            useWeekly={volumeWindow === VOLUME_WINDOW.WEEKLY}
-            defaultWindow={timeWindow === timeframeOptions.MONTH ? 'full' : 30}
-          />
-        </ResponsiveContainer>
+        <TradingViewChart
+          data={chartDataFiltered}
+          base={volumeWindow === VOLUME_WINDOW.WEEKLY ? oneWeekVolume : oneDayVolumeUSD}
+          baseChange={volumeWindow === VOLUME_WINDOW.WEEKLY ? weeklyVolumeChange : volumeChangeUSD}
+          title={volumeWindow === VOLUME_WINDOW.WEEKLY ? 'Total Volume (USD) (7d)' : 'Total Volume (USD)'}
+          field={volumeWindow === VOLUME_WINDOW.WEEKLY ? 'weeklyVolumeUSD' : 'dailyVolumeUSD'}
+          defaultWindow={timeWindow === timeframeOptions.MONTH ? 'full' : 30}
+        />
       )}
           {/* compact time selectors placed below the chart area */}
           <RowFixed style={{ marginTop: '8px', justifyContent: 'flex-start', gap: '6px' }}>
@@ -146,7 +121,7 @@ const GlobalChart = ({ display }) => {
               style={{ padding: '4px 8px', fontSize: '12px' }}
               active={timeWindow === timeframeOptions.YEAR}
               onClick={() => setTimeWindow(timeframeOptions.YEAR)}
-              title={"Please zoom out (-) to see 1 year chart data"}
+              title="Show the last year of data"
             >
               <TYPE.body style={{ fontSize: '12px' }}>1Y</TYPE.body>
             </OptionButton>
@@ -154,7 +129,7 @@ const GlobalChart = ({ display }) => {
               style={{ padding: '4px 8px', fontSize: '12px' }}
               active={timeWindow === timeframeOptions.ALL_TIME}
               onClick={() => setTimeWindow(timeframeOptions.ALL_TIME)}
-              title={"Please zoom out (-) to see all historical chart data."}
+              title="Show all historical data"
             >
               <TYPE.body style={{ fontSize: '12px' }}>All</TYPE.body>
             </OptionButton>

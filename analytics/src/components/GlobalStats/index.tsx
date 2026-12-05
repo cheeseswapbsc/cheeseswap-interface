@@ -1,8 +1,10 @@
 import React from 'react'
 import styled, { keyframes } from 'styled-components'
 import { useGlobalData, useEthPrice } from '../../contexts/GlobalData'
-import { formattedNum, formattedPercent, localNumber } from '../../utils'
+import { formattedNum, localNumber } from '../../utils'
 import { useCountUp } from '../../hooks'
+
+const transactionCountFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 })
 
 const Header = styled.div`
   width: 100%;
@@ -67,7 +69,6 @@ const Value = styled.div`
 export default function GlobalStats() {
   const {
     oneDayVolumeUSD,
-    volumeChangeUSD,
     oneDayTxns,
     pairCount,
     totalVolumeUSD,
@@ -111,7 +112,7 @@ export default function GlobalStats() {
 
         <StatCard>
           <Label>Transactions (24H)</Label>
-          <Value>{localNumber(Math.round(animTxns))}</Value>
+          <Value>{transactionCountFormatter.format(Math.round(animTxns))}</Value>
         </StatCard>
 
         <StatCard>
@@ -122,7 +123,6 @@ export default function GlobalStats() {
         <StatCard>
           <Label>Trading Volume (24H)</Label>
           <Value>{dailyVolumeVal === undefined ? '—' : formattedNum(dailyVolumeVal, true)}</Value>
-          <Label>{formattedPercent(volumeChangeUSD)} vs prior 24H</Label>
         </StatCard>
 
         <StatCard>

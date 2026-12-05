@@ -16,6 +16,7 @@ import {
   GLOBAL_TXNS,
   GLOBAL_CHART,
   GLOBAL_RECENT_DAY_DATA,
+  GLOBAL_RECENT_TRANSACTIONS,
   ETH_PRICE,
   ALL_PAIRS,
   ALL_TOKENS,
@@ -36,6 +37,8 @@ const UPDATE_TOP_LPS = 'UPDATE_TOP_LPS'
 // format dayjs with the libraries that we need
 dayjs.extend(utc)
 dayjs.extend(weekOfYear)
+
+const TRANSACTIONS_PAGE_SIZE = 1000
 
 const GlobalDataContext = createContext()
 
@@ -364,9 +367,12 @@ async function getGlobalData(ethPrice, oldEthPrice) {
         currentLiquidityUSD,
         previousLiquidityUSD
       )
+      let resolvedLiquidityChangeUSD = liquidityChangeUSD
 
       let resolvedOneDayVolumeUSD = oneDayVolumeUSD
       let resolvedVolumeChangeUSD = volumeChangeUSD
+      let resolvedOneDayTxns = oneDayTxns
+      let resolvedTxnChange = txnChange
       if (!oneDayHistoryAvailable || !twoDayHistoryAvailable) {
         try {
           const recentResult = await queryWithCache(client, {
@@ -380,18 +386,41 @@ async function getGlobalData(ethPrice, oldEthPrice) {
           const todayStart = utcCurrentTime.startOf('day').unix()
           const today = recentDays.find(day => Number(day.date) >= todayStart)
           const previousDay = today ? recentDays.find(day => Number(day.date) < todayStart) : recentDays[0]
+          const dayBeforePrevious = previousDay
+            ? recentDays.find(day => Number(day.date) < Number(previousDay.date))
+            : undefined
           const dailyVolume = today ? Number(today.dailyVolumeUSD) || 0 : 0
+          const previousDayLiquidityUSD = Number(previousDay?.totalLiquidityUSD)
+          const dailyTransactions =
+            today && previousDay
+              ? Math.max(0, Number(today.txCount) - Number(previousDay.txCount))
+              : 0
+          const previousDayTransactions =
+            previousDay && dayBeforePrevious
+              ? Math.max(0, Number(previousDay.txCount) - Number(dayBeforePrevious.txCount))
+              : 0
           if (!oneDayHistoryAvailable) {
             resolvedOneDayVolumeUSD = dailyVolume
+            resolvedOneDayTxns = dailyTransactions
+            if (previousDayLiquidityUSD > 0) {
+              resolvedLiquidityChangeUSD = getPercentChange(currentLiquidityUSD, previousDayLiquidityUSD)
+            }
           }
           if (!oneDayHistoryAvailable || !twoDayHistoryAvailable) {
             resolvedVolumeChangeUSD = previousDay
               ? getPercentChange(dailyVolume, Number(previousDay.dailyVolumeUSD) || 0)
               : 0
+            resolvedTxnChange = getPercentChange(dailyTransactions, previousDayTransactions)
           }
         } catch (error) {
-          console.warn('Unable to load daily volume fallback', error)
+          console.warn('Unable to load recent global day data', error)
         }
+      }
+
+      try {
+        resolvedOneDayTxns = await getRecentTransactionCount()
+      } catch (error) {
+        console.warn('Unable to load exact 24-hour transaction count; using available history data', error)
       }
 
       // add relevant fields with the calculated amounts onto the copy
@@ -399,9 +428,9 @@ async function getGlobalData(ethPrice, oldEthPrice) {
       out.oneWeekVolume = oneWeekVolume
       out.weeklyVolumeChange = weeklyVolumeChange
       out.volumeChangeUSD = resolvedVolumeChangeUSD
-      out.liquidityChangeUSD = liquidityChangeUSD
-      out.oneDayTxns = oneDayTxns
-      out.txnChange = txnChange
+      out.liquidityChangeUSD = resolvedLiquidityChangeUSD
+      out.oneDayTxns = resolvedOneDayTxns
+      out.txnChange = resolvedTxnChange
     }
   } catch (e) {
     console.error('Unable to fetch global analytics data', e)
@@ -409,6 +438,34 @@ async function getGlobalData(ethPrice, oldEthPrice) {
 
   // return the copied object with calculated fields if available
   return typeof out !== 'undefined' ? out : data
+}
+
+async function getRecentTransactionCount() {
+  const timestamp = dayjs.utc().subtract(24, 'hours').unix()
+  let skip = 0
+  let transactionCount = 0
+
+  while (true) {
+    const result = await queryWithCache(client, {
+      query: GLOBAL_RECENT_TRANSACTIONS,
+      variables: { timestamp, skip },
+      fetchPolicy: 'cache-first'
+    })
+    if (result?.errors?.length) {
+      throw new Error(result.errors.map(error => error.message).join('; '))
+    }
+
+    const transactions = result?.data?.transactions
+    if (!Array.isArray(transactions)) {
+      throw new Error('Recent transaction query returned no transaction data')
+    }
+
+    transactionCount += transactions.length
+    if (transactions.length < TRANSACTIONS_PAGE_SIZE) {
+      return transactionCount
+    }
+    skip += transactions.length
+  }
 }
 
 /**

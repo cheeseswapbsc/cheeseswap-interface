@@ -7,26 +7,13 @@ import {
   CategoryScale,
   LinearScale,
   BarElement,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
+  Tooltip
 } from 'chart.js'
-import zoomPlugin from 'chartjs-plugin-zoom'
 import { formattedNum } from '../../utils'
 import styled, { useTheme } from 'styled-components'
-import { Play } from 'react-feather'
-import { IconWrapper } from '..'
 
 dayjs.extend(utc)
-export const CHART_TYPES = {
-  BAR: 'BAR',
-  AREA: 'AREA'
-}
-
-ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend)
-ChartJS.register(zoomPlugin)
+ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip)
 
 const Wrapper = styled.div`
   position: relative;
@@ -34,25 +21,61 @@ const Wrapper = styled.div`
 
 const Header = styled.div`
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 8px;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  @media screen and (max-width: 520px) {
+    flex-direction: column;
+  }
 `
 
 const TitleBlock = styled.div``
 
 const ValueBlock = styled.div`
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   font-weight: 700;
-  font-size: 20px;
+  font-size: 22px;
+  white-space: nowrap;
 `
 
-const ChartWrapper = styled.div``
+const ChartWrapper = styled.div`
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  height: 280px;
+  overflow: hidden;
+  border: 1px solid ${({ theme }) => theme.bg3};
+  border-radius: 12px;
+  background: ${({ theme }) => theme.bg0};
 
-const TradingViewChart = ({ type = 'BAR', data, base, baseChange, field, title, width, useWeekly = false, defaultWindow = 30 }) => {
+  @media screen and (max-width: 520px) {
+    height: 220px;
+  }
+`
+
+type ChartDatum = {
+  date: number
+  [key: string]: number | string
+}
+
+type TradingViewChartProps = {
+  data: ChartDatum[]
+  base: number | string
+  baseChange?: number | null
+  field: string
+  title: string
+  defaultWindow?: number | 'full'
+}
+
+const TradingViewChart = ({ data, base, baseChange, field, title, defaultWindow = 30 }: TradingViewChartProps) => {
   const theme = useTheme()
   // parse and format input data
-  const _rawFormatted = (data || []).map(entry => {
-    const value = parseFloat(entry[field])
+  const _rawFormatted = data.map(entry => {
+    const value = parseFloat(String(entry[field]))
     return {
       // convert timestamp to browser local date (start of local day) so labels align to local calendar days
       time: dayjs.unix(entry.date).local().startOf('day').format('YYYY-MM-DD'),
@@ -78,60 +101,31 @@ const TradingViewChart = ({ type = 'BAR', data, base, baseChange, field, title, 
   const labels = formattedData.map(d => d.time)
   const values = formattedData.map(d => d.value)
 
-        // full dataset (all points) — we'll show only the last 30 by default using category index min/max
+  // Keep the full dataset and show the selected recent window by category index.
   const fullLabels = labels
   const fullValues = values
   const totalPoints = fullLabels.length
-        // If defaultWindow === 'full', show entire dataset; otherwise show last `defaultWindow` points
-        const startIndex = defaultWindow === 'full' ? 0 : Math.max(0, totalPoints - Number(defaultWindow))
-
-  // color bars by up/down compared to previous value
-  const backgroundColors = values.map((v, i) => {
-    const prev = i > 0 ? values[i - 1] : v
-    return v >= prev ? theme.primary1 : theme.red1
-  })
-
-  // simple hex adjuster: darken or lighten by percent (0-1). For dark mode we lighten borders, otherwise darken.
-  function adjustHex(hex, percent, lighten = false) {
-    // strip '#'
-    const h = hex.replace('#', '')
-    const bigint = parseInt(h, 16)
-    let r = (bigint >> 16) & 255
-    let g = (bigint >> 8) & 255
-    let b = bigint & 255
-    if (lighten) {
-      r = Math.min(255, Math.round(r + (255 - r) * percent))
-      g = Math.min(255, Math.round(g + (255 - g) * percent))
-      b = Math.min(255, Math.round(b + (255 - b) * percent))
-    } else {
-      r = Math.max(0, Math.round(r * (1 - percent)))
-      g = Math.max(0, Math.round(g * (1 - percent)))
-      b = Math.max(0, Math.round(b * (1 - percent)))
-    }
-    const rr = r.toString(16).padStart(2, '0')
-    const gg = g.toString(16).padStart(2, '0')
-    const bb = b.toString(16).padStart(2, '0')
-    return `#${rr}${gg}${bb}`
-  }
+  const startIndex = defaultWindow === 'full' ? 0 : Math.max(0, totalPoints - defaultWindow)
 
   const textColor = theme.text1
-  // increase border contrast a bit more for clarity
-  const borderColors = backgroundColors.map(c => adjustHex(c, 0.35, false))
+  const positiveColor = theme.primary1 || '#31C36B'
+  const negativeColor = theme.red1 || '#EF4444'
+  const isPositiveTrend = values.map((value, index) => value >= (values[index - 1] ?? value))
+  const barColors = isPositiveTrend.map(isPositive => (isPositive ? positiveColor : negativeColor))
 
-  // Chart.js dataset (provide full data but limit visible range with x.min/x.max)
+  // Keep the full history available while showing only the selected recent window.
   const chartData = {
     labels: fullLabels,
     datasets: [
       {
         label: title || 'Data',
         data: fullValues,
-        backgroundColor: backgroundColors,
-        borderColor: borderColors,
-        borderWidth: 1,
-        borderRadius: 4,
-        // make bars wider: set barThickness and category/bar percentages (default 5-10x wider)
-        maxBarThickness: 240,
-        barThickness: 56,
+        backgroundColor: barColors,
+        hoverBackgroundColor: barColors,
+        borderWidth: 0,
+        borderRadius: 2,
+        barPercentage: 0.92,
+        categoryPercentage: 0.96,
         borderSkipped: false
       }
     ]
@@ -139,79 +133,73 @@ const TradingViewChart = ({ type = 'BAR', data, base, baseChange, field, title, 
 
   const options = {
     maintainAspectRatio: false,
-    responsive: false,
+    responsive: true,
     plugins: {
       legend: { display: false },
       tooltip: {
+        backgroundColor: theme.bg1,
+        titleColor: theme.text1,
+        bodyColor: theme.text2,
+        borderColor: theme.bg3,
+        borderWidth: 1,
+        padding: 12,
+        displayColors: false,
         callbacks: {
-          label: context => formattedNum(context.parsed.y ?? 0, true)
-        }
-      },
-      zoom: {
-        pan: {
-          enabled: true,
-          mode: 'x',
-          modifierKey: 'ctrl'
-        },
-        zoom: {
-          wheel: {
-            enabled: true
-          },
-          pinch: {
-            enabled: true
-          },
-          mode: 'x'
+          title: items => (items.length ? dayjs(items[0].label).format('MMM D, YYYY') : ''),
+          label: context => `${title || 'Value'}: ${formattedNum(context.parsed.y ?? 0, true)}`
         }
       }
     },
     scales: {
       x: {
-        ticks: { color: textColor },
+        ticks: {
+          color: theme.text3,
+          maxTicksLimit: 5,
+          maxRotation: 0,
+          padding: 8,
+          callback: value => {
+            const label = labels[Number(value)]
+            return label ? dayjs(label).format('MMM D') : ''
+          }
+        },
         grid: { display: false },
-        // increase categoryPercentage/barPercentage to widen bars relative to category (max width)
-        categoryPercentage: 1.0,
-        barPercentage: 1.0,
-        // show only the last `defaultWindow` points by index by default; zoom/pan will reveal others
+        border: { display: false },
         min: startIndex,
         max: Math.max(0, totalPoints - 1)
       },
       y: {
-        ticks: { color: textColor },
-        grid: { color: theme.bg3 }
+        beginAtZero: true,
+        ticks: {
+          color: theme.text3,
+          maxTicksLimit: 5,
+          padding: 10,
+          callback: value => formattedNum(Number(value), true)
+        },
+        grid: { color: theme.bg3, drawTicks: false },
+        border: { display: false }
       }
     }
   }
 
   const displayValue = formattedNum(base ?? 0, true)
-  const pct = typeof baseChange === 'number' ? baseChange.toFixed(2) : '0.00'
-  const pctText = (pct > 0 ? '+' : '') + pct + '%'
-  const pctColor = parseFloat(pct) >= 0 ? theme.primary1 : theme.red1
-
-  const height = 300
+  const change = typeof baseChange === 'number' ? baseChange : 0
+  const pctText = `${change > 0 ? '+' : ''}${change.toFixed(2)}%`
+  const pctColor = change >= 0 ? theme.primary1 : theme.red1
 
   return (
     <Wrapper>
       <Header>
         <TitleBlock>
-          <div style={{ fontSize: 14, color: textColor }}>{title}</div>
+          <div style={{ fontSize: 13, color: theme.text3, fontWeight: 600 }}>{title}</div>
         </TitleBlock>
         <ValueBlock>
-          <span style={{ marginRight: 8, color: textColor }}>{displayValue}</span>
-          <span style={{ color: pctColor, fontSize: 14 }}>{pctText}</span>
+          <span style={{ color: textColor }}>{displayValue}</span>
+          <span style={{ color: pctColor, fontSize: 13, fontWeight: 600 }}>{pctText}</span>
         </ValueBlock>
       </Header>
       <ChartWrapper>
-        <div style={{ width: width || '100%', height }}>
-          <Bar data={chartData} options={options} width={width || 600} height={height} />
-        </div>
+        <Bar data={chartData} options={options} />
       </ChartWrapper>
-      <IconWrapper>
-        <Play
-          onClick={() => {
-            // no-op for Chart.js; placeholder to match previous UI affordance
-          }}
-        />
-      </IconWrapper>
     </Wrapper>
   )
 }

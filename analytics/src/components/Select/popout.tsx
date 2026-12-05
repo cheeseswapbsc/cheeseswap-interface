@@ -1,36 +1,59 @@
 import React, { Component } from 'react'
-import { Button } from 'rebass'
-import styled from 'styled-components'
+import styled, { withTheme } from 'styled-components'
+import type { DefaultTheme } from 'styled-components'
 
 import Select from 'react-select'
 
-const selectStyles = {
+interface SelectOption {
+  label: string
+  value: string
+}
+
+interface PopoutProps {
+  data: SelectOption[]
+  theme: DefaultTheme
+}
+
+interface PopoutState {
+  isOpen: boolean
+  value: SelectOption | null
+}
+
+const selectStyles = (theme: DefaultTheme) => ({
   control: styles => ({
     ...styles,
     padding: '1rem',
     border: 'none',
     backgroundColor: 'transparent',
-    borderBottom: '1px solid #e1e1e1',
+    borderBottom: `1px solid ${theme.divider}`,
     boxShadow: 'none',
     borderRadius: 0,
     ':hover': {
-      borderColor: '#e1e1e1'
+      borderColor: theme.primary1
     }
+  }),
+  input: styles => ({
+    ...styles,
+    color: theme.text1
+  }),
+  placeholder: styles => ({
+    ...styles,
+    color: theme.text3
   }),
   valueContainer: styles => ({
     ...styles,
     padding: 0
   }),
   menu: () => null
-}
+})
 
-export default class Popout extends Component {
-  state = { isOpen: false, value: undefined }
+class Popout extends Component<PopoutProps, PopoutState> {
+  state: PopoutState = { isOpen: false, value: null }
   toggleOpen = () => {
     this.setState(state => ({ isOpen: !state.isOpen }))
   }
 
-  onSelectChange = value => {
+  onSelectChange = (value: SelectOption | null) => {
     this.toggleOpen()
     this.setState({ value })
   }
@@ -42,19 +65,11 @@ export default class Popout extends Component {
         isOpen={isOpen}
         onClose={this.toggleOpen}
         target={
-          <Button
-            border="text"
-            color="text"
-            variant="outline"
+          <Trigger
             onClick={this.toggleOpen}
-            style={{
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}
           >
             {value ? value.label : 'Select...'}
-          </Button>
+          </Trigger>
         }
       >
         <Select
@@ -68,7 +83,7 @@ export default class Popout extends Component {
           onChange={this.onSelectChange}
           options={this.props.data}
           placeholder="Search..."
-          styles={selectStyles}
+          styles={selectStyles(this.props.theme)}
           tabSelectsValue={false}
           value={value}
         />
@@ -78,6 +93,23 @@ export default class Popout extends Component {
 }
 
 // styled components
+const Trigger = styled.button`
+  padding: 8px 12px;
+  border: 1px solid ${({ theme }) => theme.divider};
+  border-radius: 8px;
+  background: ${({ theme }) => theme.bg1};
+  color: ${({ theme }) => theme.text1};
+  font: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.primary1};
+  }
+`
+
 const Wrapper = styled.div`
   @media only screen and (min-width: 768px) {
     max-width: 560px;
@@ -94,7 +126,7 @@ const Wrapper = styled.div`
     margin-top: 4rem;
   }
 
-  background-color: #fff;
+  background-color: ${({ theme }) => theme.bg1};
   position: relative;
   bottom: 21rem;
   width: 100%;
@@ -107,20 +139,15 @@ const Wrapper = styled.div`
 
 const Menu = props => <Wrapper {...props} />
 
-const Blanket = props => (
-  <div
-    style={{
-      bottom: 0,
-      left: 0,
-      top: 0,
-      right: 0,
-      backgroundColor: 'rgba(0,0,0,0.6)',
-      position: 'fixed',
-      zIndex: 1
-    }}
-    {...props}
-  />
-)
+const Blanket = styled.div`
+  bottom: 0;
+  left: 0;
+  top: 0;
+  right: 0;
+  background-color: ${({ theme }) => theme.modalBG || 'rgba(0, 0, 0, 0.6)'};
+  position: fixed;
+  z-index: 1;
+`
 
 const Dropdown = ({ children, isOpen, target, onClose }) => (
   <>
@@ -135,3 +162,5 @@ const DropdownIndicator = () => (
     🔎
   </span>
 )
+
+export default withTheme(Popout)

@@ -79,6 +79,10 @@ const NetworkDot = styled.span`
   box-shadow: 0 0 0 4px ${({ theme }) => theme.primary6};
 `
 
+const PageContent = styled.div`
+  min-width: 0;
+`
+
 const ChartGrid = styled.div`
   display: grid;
   width: 100%;
@@ -136,7 +140,7 @@ function GlobalPage() {
   return (
     <PageWrapper>
       <ContentWrapper>
-        <div>
+        <PageContent>
           <PageIntro>
             <div>
               <Eyebrow>CheeseSwap · Market intelligence</Eyebrow>
@@ -189,7 +193,7 @@ function GlobalPage() {
           <Panel style={{ marginBottom: '1rem' }}>
             <TxnList transactions={transactions} />
           </Panel>
-        </div>
+        </PageContent>
       </ContentWrapper>
     </PageWrapper>
   )

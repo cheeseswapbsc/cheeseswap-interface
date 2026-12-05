@@ -12,6 +12,7 @@ declare module 'styled-components' {
     buttonText?: string
     divider?: string
     link?: string
+    modalBG?: string
     onlyLight?: string
     primary?: string
     primary1?: string
