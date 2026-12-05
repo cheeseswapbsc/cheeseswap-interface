@@ -256,7 +256,7 @@ export function useSessionStart() {
   useEffect(() => {
     let interval = null
     interval = setInterval(() => {
-      setSeconds(Date.now() - sessionStart ?? Date.now())
+      setSeconds(Date.now() - (sessionStart ?? Date.now()));
     }, 1000)
 
     return () => clearInterval(interval)
